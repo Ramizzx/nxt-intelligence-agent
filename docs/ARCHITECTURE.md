@@ -9,8 +9,12 @@ flowchart LR
     Web --> API[FastAPI REST]
     API --> Ask[LangGraph question workflow]
     API --> DB[(Supabase PostgreSQL + pgvector)]
-    Feed[Configured publisher feeds] --> Worker[Ingestion worker]
-    Worker --> Graph[LangGraph editorial workflow]
+    Feed[Approved source connectors] --> Worker[Ingestion scheduler and worker]
+    Worker --> Jobs[(Run and job history)]
+    Worker --> Cluster[(Articles, citations, pgvector clusters)]
+    Admin[Operator dashboard] --> API
+    API --> Jobs
+    Cluster --> Graph[LangGraph editorial workflow]
     Graph --> Draft[Private draft]
     Draft --> Review[Editorial review]
     Review --> DB
@@ -37,11 +41,13 @@ Set `NXT_WEB_SOURCE=api` to use FastAPI from a standalone web server. `NXT_MODE=
 
 ## Evidence and state
 
-The worker reads explicitly configured HTTPS feeds, bounds response sizes, validates URLs and dates, and writes a draft keyed by the canonical source URL. Drafts remain private until explicit review and publication. The story contract carries the publication date, a summary, a source list, and five explanation sections at three reading levels. Pictures are illustrations where indicated in the credit.
+Approved connectors discover source metadata over HTTPS. The worker applies robots rules and request budgets, then normalizes timestamps, canonical URLs, language, topic, and attribution. Job leases, retries, and dead-letter history live alongside the ingestion runs in PostgreSQL. The article catalog combines deterministic matching with configured semantic embeddings. It keeps citations even when matching suppresses a redundant article. [Ingestion operations and source permissions](INGESTION.md)
+
+The editorial graph prepares a private draft from a cluster’s leading eligible excerpt. Primary sources take precedence for model and product claims. An editor publishes the story after review. The story contract carries the publication date, a summary, a source list, and five explanation sections at three reading levels. Pictures are illustrations where indicated in the credit.
 
 The question graph retrieves only from the public catalog, selects relevant evidence, composes an answer, and validates evidence references. The keyless provider returns excerpts from editorial copy. An optional OpenAI-compatible provider receives bounded context and must return evidence IDs. An unsupported request produces a clear abstention. Source references constrain attribution, while editorial review and evaluations address factual quality.
 
-Postgres stores published and draft story payloads in the private `nxt` schema. A pgvector cosine index over deterministic lexical vectors supports retrieval, and the application checks vocabulary overlap before answering. A live API can be granted read privileges separately from the ingestion process. The Next.js server mediates browser requests, and service credentials stay on the backend.
+Postgres stores published and draft story payloads in the private database schema. Story retrieval uses a separate pgvector cosine index over deterministic lexical vectors, with vocabulary checks before answering. The ingestion operator uses a bearer-protected API snapshot. The Next.js server mediates browser requests, and service credentials stay on the backend.
 
 Reader state includes saved and followed story slugs, edition-specific progress, and explicit display preferences. It stays in local browser storage and is never required to read an edition or consult its sources.
 

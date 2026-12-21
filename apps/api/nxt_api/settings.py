@@ -38,7 +38,18 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_model: str | None = None
     feeds: list[Feed] = Field(default_factory=list, max_length=30)
-    ingest_interval_seconds: int = Field(default=900, ge=60, le=86400)
+    ingest_admin_token: SecretStr | None = Field(default=None, min_length=32, max_length=256)
+
+    @field_validator("ingest_admin_token")
+    @classmethod
+    def validate_operator_token(cls, token: SecretStr | None) -> SecretStr | None:
+        if token:
+            value = token.get_secret_value()
+            if not value.isascii() or any(ord(char) < 33 or ord(char) > 126 for char in value):
+                raise ValueError(
+                    "Use printable ASCII without spaces for the ingestion operator token"
+                )
+        return token
 
     @model_validator(mode="after")
     def require_live_configuration(self) -> Self:

@@ -288,6 +288,11 @@ export function SettingsView() {
           </div>
         </section>
       </div>
+      <p className="result-count">
+        <Link className="text-link" href="/admin/ingestion">
+          Ingestion dashboard <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </p>
     </>
   );
 }

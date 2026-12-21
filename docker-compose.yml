@@ -27,8 +27,7 @@ services:
       NXT_LLM_BASE_URL: ${NXT_LLM_BASE_URL:-https://api.openai.com/v1}
       NXT_LLM_API_KEY: ${NXT_LLM_API_KEY:-}
       NXT_LLM_MODEL: ${NXT_LLM_MODEL:-}
-      NXT_FEEDS: ${NXT_FEEDS:-[]}
-      NXT_INGEST_INTERVAL_SECONDS: ${NXT_INGEST_INTERVAL_SECONDS:-900}
+      NXT_INGEST_ADMIN_TOKEN: ${NXT_INGEST_ADMIN_TOKEN:-}
     depends_on:
       db:
         condition: service_healthy
@@ -49,11 +48,22 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
-    environment: *backend-env
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *backend-env
+      NXT_INGEST_ADMIN_TOKEN: ""
+      NXT_SOURCES: ${NXT_SOURCES:-[]}
+      NXT_INGEST_TICK_SECONDS: ${NXT_INGEST_TICK_SECONDS:-5}
+      NXT_EMBEDDING_BASE_URL: ${NXT_EMBEDDING_BASE_URL:-https://api.openai.com/v1}
+      NXT_EMBEDDING_MODEL: ${NXT_EMBEDDING_MODEL:-}
+      NXT_EMBEDDING_API_KEY: ${NXT_EMBEDDING_API_KEY:-}
+      NXT_EMBEDDING_SPACE: ${NXT_EMBEDDING_SPACE:-}
     depends_on:
       db:
         condition: service_healthy
-    command: ["python", "-m", "apps.worker.nxt_worker", "ingest"]
+    command: ["python", "-m", "apps.worker.nxt_worker", "schedule"]
     restart: on-failure:3
   web:
     build:

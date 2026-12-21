@@ -38,19 +38,18 @@ To run the API outside Docker with Python 3.12 and uv installed, use `uv sync --
 
 ## Reviewed feeds
 
-1. Apply the [story catalog migration](database/migrations/20261221071833_story_catalog.sql) to a Supabase database or a compatible PostgreSQL instance. The `vector` extension must be in the `extensions` schema. The Compose database applies the migration on first initialization.
-2. Set `NXT_MODE=live`, `NXT_DATABASE_URL`, and `NXT_WEB_SOURCE=api`. The API uses its database connection to retrieve published stories. For a hosted setup, use a server-side connection with verified TLS. Give the API role `USAGE` on the `nxt` and `extensions` schemas and `SELECT` on `nxt.stories`. RLS limits reads to published rows. Run the worker with a separate editorial connection authorized to create and publish drafts.
-3. Configure `NXT_FEEDS` as a JSON array of publisher feeds. Each entry takes `url`, `publisher`, `category`, and optionally `kind` (`Model`, `Tool`, `Research`, or `Story`) and `source_hosts` for alternate article hosts. Configure `NXT_LLM_PROVIDER=openai-compatible` with `NXT_LLM_BASE_URL`, `NXT_LLM_MODEL`, and `NXT_LLM_API_KEY` for a provider that supports JSON-object responses. Keep credentials in the local environment or your deployment’s secret store.
-4. Start the worker, inspect the stored source excerpt and original link, and publish a draft after checking its claims. An extractive API can serve reviewed stories independently of the worker’s provider configuration.
+Apply the [database migrations](database/migrations) and set `NXT_MODE=live`, `NXT_DATABASE_URL`, and `NXT_WEB_SOURCE=api`. Register permitted inputs through `NXT_SOURCES`. The worker supports RSS and Atom, a licensed news API, arXiv metadata, Hugging Face, GitHub releases, and Hacker News. It records provenance and groups reports by event before preparing private, source-linked drafts. [Ingestion setup and publisher policy notes](docs/INGESTION.md)
 
 ```sh
 uv run --locked python -m apps.worker.nxt_worker ingest --once
+uv run --locked python -m apps.worker.nxt_worker schedule
+uv run --locked python -m apps.worker.nxt_worker replay JOB_ID
 uv run --locked python -m apps.worker.nxt_worker review
 uv run --locked python -m apps.worker.nxt_worker review <slug>
 uv run --locked python -m apps.worker.nxt_worker publish <slug>
 ```
 
-Omit `--once` to poll at `NXT_INGEST_INTERVAL_SECONDS`. The database enforces source URL uniqueness, so a repeat poll preserves the first draft and any approved version. An approved provider connection can process questions and feed excerpts. [Architecture notes](docs/ARCHITECTURE.md) describe the evidence boundary and retrieval choices.
+Open **Settings → Ingestion dashboard** with an operator token to check source health, collected articles, duplicates, recent runs, and dead-letter jobs. A configured embeddings provider enables semantic matching on authorized evidence. The reader serves the reviewed catalog independently of the ingestion worker.
 
 ## Verify changes
 
@@ -67,6 +66,6 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-Set `NXT_TEST_DATABASE_URL` to a disposable PostgreSQL database with the pgvector extension available to enable the migration and publication integration test. Set `NXT_PLAYWRIGHT_API_URL` to a running demo API to exercise the same browser flows through FastAPI. GitHub Actions runs both browser configurations and the database integration test.
+Set `NXT_TEST_DATABASE_URL` to a disposable PostgreSQL database with pgvector to enable the migration, ingestion, and publication integration tests. Set `NXT_PLAYWRIGHT_API_URL` to a running demo API to exercise the same browser flows through FastAPI. GitHub Actions runs both browser configurations and the database integration tests.
 
 See the [implementation roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), and [editorial artwork credits and prompts](docs/ARTWORK.md). Source links and uncertainty notes appear inside every article. Contributions are welcome under the [MIT license](LICENSE).

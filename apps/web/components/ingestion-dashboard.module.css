@@ -1,0 +1,138 @@
+.dashboard {
+  display: grid;
+  gap: 2rem;
+}
+
+.toolbar,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.toolbar {
+  border-block: 1px solid var(--line);
+  padding-block: 0.65rem;
+  color: var(--muted);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0.65rem 0 0;
+  border-block: 1px solid var(--rule);
+}
+
+.metrics > div {
+  padding: 1rem;
+  min-width: 0;
+}
+
+.metrics > div + div {
+  border-inline-start: 1px solid var(--line);
+}
+
+.metrics dt {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.metrics dd {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.rows {
+  list-style: none;
+  padding: 0;
+  margin: 0.7rem 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.85rem 0;
+  overflow-wrap: anywhere;
+}
+
+.rows strong,
+.rows time,
+.note {
+  display: block;
+}
+
+.note,
+.empty {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.empty {
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+  margin-top: 0.6rem;
+}
+
+.label {
+  display: inline-flex;
+  border-radius: 4px;
+  padding: 0.12rem 0.45rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-transform: capitalize;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.label[data-status="healthy"],
+.label[data-status="completed"] {
+  background: var(--accent-surface);
+  color: var(--accent-ink);
+}
+
+.label[data-status="failed"],
+.label[data-status="degraded"],
+.label[data-status="partial"],
+.label[data-status="stale"] {
+  border: 1px solid var(--rule);
+}
+
+.error {
+  border-inline-start: 2px solid var(--rule);
+  padding-inline-start: 0.6rem;
+}
+
+.signIn {
+  max-width: 420px;
+  display: grid;
+  gap: 0.6rem;
+  border-block: 1px solid var(--rule);
+  padding-block: 1rem;
+}
+
+.signIn button {
+  justify-self: start;
+}
+
+@media (max-width: 670px) {
+  .metrics,
+  .rows li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metrics > div:nth-child(3) {
+    border-inline-start: 0;
+  }
+
+  .metrics > div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}

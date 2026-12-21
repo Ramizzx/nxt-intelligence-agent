@@ -3,6 +3,8 @@ from functools import cache
 from pathlib import Path
 from typing import Protocol
 
+from psycopg import AsyncConnection
+from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
@@ -38,6 +40,30 @@ class DemoRepository:
 
     async def ping(self) -> None:
         load_demo()
+
+
+async def select(conn: AsyncConnection, sql: str, params=()) -> list[dict]:
+    async with conn.cursor(row_factory=dict_row) as cursor:
+        await cursor.execute(sql, params)
+        return await cursor.fetchall()
+
+
+async def insert_draft(conn: AsyncConnection, story: Story, excerpt: str) -> bool:
+    cursor = await conn.execute(
+        """
+        insert into nxt.stories (slug, canonical_url, published_at, payload, excerpt, embedding)
+        values (%s, %s, %s, %s, %s, %s::extensions.vector) on conflict do nothing
+        """,
+        (
+            story.slug,
+            story.sources[0].url,
+            story.published_at,
+            Jsonb(story.model_dump(mode="json")),
+            excerpt,
+            vector_for(story_text(story)),
+        ),
+    )
+    return cursor.rowcount == 1
 
 
 class PostgresRepository:
@@ -114,21 +140,7 @@ class PostgresRepository:
 
     async def save_draft(self, story: Story, excerpt: str) -> bool:
         async with self.pool.connection() as conn:
-            cursor = await conn.execute(
-                """
-                insert into nxt.stories (slug, canonical_url, published_at, payload, excerpt, embedding)
-                values (%s, %s, %s, %s, %s, %s::extensions.vector) on conflict do nothing
-                """,
-                (
-                    story.slug,
-                    story.sources[0].url,
-                    story.published_at,
-                    Jsonb(story.model_dump(mode="json")),
-                    excerpt,
-                    vector_for(story_text(story)),
-                ),
-            )
-        return cursor.rowcount == 1
+            return await insert_draft(conn, story, excerpt)
 
     async def drafts(self, slug: str | None) -> list[tuple[dict, str]]:
         async with self.pool.connection() as conn:

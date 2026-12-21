@@ -13,6 +13,7 @@ Duration = Literal[1, 5, 10]
 
 class Source(BaseModel):
     publisher: str = Field(min_length=1, max_length=100)
+    author: str | None = Field(default=None, min_length=1, max_length=180)
     title: str = Field(min_length=1, max_length=220)
     url: str = Field(min_length=9, max_length=2000)
 

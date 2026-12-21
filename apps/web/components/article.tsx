@@ -206,7 +206,10 @@ export function ArticleView({
                 </span>
                 <span>
                   <strong>{source.title}</strong>
-                  <small>{source.publisher}</small>
+                  <small>
+                    {source.publisher}
+                    {source.author && <> · {source.author}</>}
+                  </small>
                 </span>
                 <ArrowUpRight size={18} aria-hidden="true" />
               </a>

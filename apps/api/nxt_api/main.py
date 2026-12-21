@@ -10,6 +10,7 @@ from starlette.responses import JSONResponse
 from agents.editorial.answer import answer_graph
 from agents.personalization.rank import briefing
 
+from .ingestion_admin import ingestion_admin_router
 from .models import (
     AskRequest,
     AskResponse,
@@ -52,6 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
         description="Dated intelligence editions, source-linked story explanations, and grounded answers.",
     )
+
+    api.include_router(ingestion_admin_router(settings, database.pool if database else None))
 
     @api.exception_handler(DatabaseError)
     @api.exception_handler(PoolTimeout)

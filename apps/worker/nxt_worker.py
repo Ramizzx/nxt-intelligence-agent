@@ -4,46 +4,30 @@ import json
 import logging
 
 import httpx
-from pydantic import ValidationError
+from psycopg import Error as DatabaseError
+from psycopg_pool import PoolTimeout
 
-from agents.discovery.feeds import fetch_feed
 from agents.editorial.ingest import editorial_graph
-from apps.api.nxt_api.providers import ProviderError, get_provider
-from apps.api.nxt_api.repository import PostgresRepository, load_demo
+from apps.api.nxt_api.providers import get_provider
+from apps.api.nxt_api.repository import PostgresRepository, load_demo, select
 from apps.api.nxt_api.settings import Settings
+
+from .ingestion.config import IngestionSettings
+from .ingestion.embedding import CompatibleEmbedder
+from .ingestion.http import PublisherHTTP
+from .ingestion.service import IngestionWorker
+from .ingestion.storage import IngestionStore
 
 logger = logging.getLogger("nxt.worker")
 
 
-async def ingest_cycle(database, feeds, graph, client) -> int:
-    inserted = 0
-    for feed in feeds:
-        try:
-            candidates = await fetch_feed(client, feed)
-        except (httpx.HTTPError, ValueError):
-            logger.warning("Failed to read feed from %s", feed.publisher)
-            continue
-        for candidate in candidates:
-            if await database.has_source(candidate.source.url):
-                continue
-            try:
-                result = await graph.ainvoke({"candidate": candidate})
-            except (ProviderError, ValidationError):
-                logger.warning("Could not draft %s", candidate.slug)
-                continue
-            if story := result.get("story"):
-                inserted += await database.save_draft(story, candidate.excerpt)
-    return inserted
-
-
 async def run(args: argparse.Namespace, settings: Settings) -> int:
     if settings.mode == "demo":
-        if args.command != "ingest":
-            logger.error("Draft review and publishing require live mode")
+        if args.command not in {"ingest", "schedule"}:
+            logger.error("This command requires live mode")
             return 2
         logger.info("Demo catalog validated: %d sourced stories", len(load_demo().stories))
         return 0
-
     if settings.database_url is None:
         raise RuntimeError("Live mode requires a database")
     database = PostgresRepository(settings.database_url.get_secret_value())
@@ -62,36 +46,85 @@ async def run(args: argparse.Namespace, settings: Settings) -> int:
             published = await database.publish(args.slug)
             logger.info("%s: %s", "Published" if published else "No pending draft", args.slug)
             return 0 if published else 1
-
-        provider = get_provider(settings)
-        if not provider or not settings.feeds:
-            logger.error(
-                "Live ingestion requires configured feeds and an OpenAI-compatible provider"
-            )
+        if settings.feeds:
+            logger.error("Move legacy NXT_FEEDS into NXT_SOURCES with a recorded source permission")
             return 2
-        graph = editorial_graph(provider)
-        async with httpx.AsyncClient(
-            timeout=15, headers={"User-Agent": "NXT-Intelligence/0.1"}
-        ) as client:
-            while True:
-                inserted = await ingest_cycle(database, settings.feeds, graph, client)
-                logger.info("Ingestion complete: %d new drafts", inserted)
+        return await execute_ingestion(
+            args, settings, IngestionSettings(), IngestionStore(database.pool)
+        )
+
+
+async def execute_ingestion(
+    args, settings: Settings, config: IngestionSettings, store: IngestionStore
+) -> int:
+    await store.sync_sources(config.sources)
+    if args.command == "replay":
+        run_id = await store.replay(args.job_id)
+        if run_id is None:
+            logger.error("Replay requires a dead job on an enabled source with no active run")
+            return 1
+        logger.info("Queued replay as ingestion run %s", run_id)
+        return 0
+
+    if args.source and not any(
+        source.id == args.source and source.enabled for source in config.sources
+    ):
+        logger.error("The selected source is missing or disabled")
+        return 2
+
+    provider = get_provider(settings)
+    graph = editorial_graph(provider) if provider else None
+    async with httpx.AsyncClient(timeout=15, trust_env=False) as client:
+        http = PublisherHTTP(client, config.user_agent, store.reserve_request, store.cooldown)
+        embedder = CompatibleEmbedder(config, client) if config.embedding_model else None
+        worker = IngestionWorker(store, config.sources, http, embedder=embedder, draft_graph=graph)
+        while True:
+            try:
+                due_only = args.command == "schedule" or not args.once
+                runs = await store.schedule(source_id=args.source, due_only=due_only)
+                processed = await worker.drain(args.source)
+                if runs or processed or args.once:
+                    logger.info(
+                        "Ingestion tick: %d runs queued, %d jobs processed", len(runs), processed
+                    )
                 if args.once:
-                    return 0
-                await asyncio.sleep(settings.ingest_interval_seconds)
+                    async with store.pool.connection() as conn:
+                        states = await select(
+                            conn,
+                            "select id, status from nxt.ingestion_runs where id = any(%s)",
+                            (runs,),
+                        )
+                    for state in states:
+                        logger.info("Run %s: %s", state["id"], state["status"])
+                    return int(any(state["status"] in {"failed", "partial"} for state in states))
+            except (DatabaseError, PoolTimeout):
+                logger.warning("Ingestion could not reach the database or the migration is missing")
+                if args.once:
+                    return 1
+            await asyncio.sleep(config.ingest_tick_seconds)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ingest and review source-linked NXT stories")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("ingest", help="Poll feeds and create private drafts").add_argument(
-        "--once", action="store_true"
+    for name, help_text in [
+        ("ingest", "Poll configured sources. Use --once for an on-demand run"),
+        ("schedule", "Run sources when their persisted schedule is due"),
+    ]:
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument(
+            "--once", action="store_true", help="Process currently available jobs and exit"
+        )
+        command.add_argument("--source", help="Limit the command to a source ID")
+    commands.add_parser("replay", help="Queue a new run from a dead-letter job").add_argument(
+        "job_id", type=int
     )
     commands.add_parser("review", help="Print private drafts and their evidence").add_argument(
         "slug", nargs="?"
     )
     commands.add_parser("publish", help="Publish one reviewed draft").add_argument("slug")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         result = runner.run(run(parser.parse_args(), Settings()))
     raise SystemExit(result)

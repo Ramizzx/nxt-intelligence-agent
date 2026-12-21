@@ -24,6 +24,7 @@ export const slugSchema = z
   .max(100);
 const sourceSchema = z.object({
   publisher: z.string().min(1).max(100),
+  author: z.string().min(1).max(180).nullish(),
   title: z.string().min(1).max(220),
   url: z
     .url({ protocol: /^https$/ })
