@@ -1,0 +1,577 @@
+{
+  "mode": "demo",
+  "date": "2025-08-08",
+  "updated_at": "2025-08-08T12:00:00Z",
+  "feature": "gpt-oss",
+  "essentials": [
+    "gpt-5",
+    "apple-foundation-models",
+    "webb-twa-7",
+    "notebooklm-video",
+    "genie-3",
+    "switch-2",
+    "club-world-cup"
+  ],
+  "emerging": ["genie-3", "blue-ghost", "crane-clean-energy"],
+  "stories": [
+    {
+      "slug": "gpt-oss",
+      "category": "AI",
+      "kind": "Model",
+      "title": "OpenAI brings AI to your laptop",
+      "dek": "Two downloadable models put more AI within reach of your own hardware. Here’s what changes when the model runs with you.",
+      "published_at": "2025-08-05",
+      "minutes": 3,
+      "tags": ["OpenAI", "gpt-oss", "local AI", "open weights", "laptop", "memory", "hardware"],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "title": "Introducing gpt-oss",
+          "url": "https://openai.com/index/introducing-gpt-oss/"
+        },
+        {
+          "publisher": "OpenAI",
+          "title": "gpt-oss-20b model card",
+          "url": "https://huggingface.co/openai/gpt-oss-20b"
+        }
+      ],
+      "art": {
+        "src": "/images/processor.webp",
+        "alt": "Illustration of a microprocessor reflecting yellow-green light on a graphite circuit board",
+        "credit": "NXT. original illustration · AI-generated"
+      },
+      "sections": {
+        "what": {
+          "simple": "OpenAI released two AI models people can download. The smaller one can run on some personal computers.",
+          "professional": "OpenAI released gpt-oss-20b and gpt-oss-120b as downloadable model weights under the Apache 2.0 license.",
+          "technical": "The release contains two open-weight reasoning models, gpt-oss-20b and gpt-oss-120b, with mixture-of-experts architectures."
+        },
+        "how": {
+          "simple": "The download gives your computer the pieces it needs to make answers on its own. The smaller model needs about 16 GB of memory, according to OpenAI.",
+          "professional": "A supported local model runner loads the weights into memory and performs inference on the device. OpenAI lists 16 GB of memory for the smaller model.",
+          "technical": "The use of sparse experts and low-precision weights reduces memory requirements. OpenAI lists a 16 GB footprint for 20b and a single 80 GB GPU for 120b."
+        },
+        "why": {
+          "simple": "If the app truly runs on your device, your question can stay there. You can also use it in places with weak internet.",
+          "professional": "Local inference can reduce dependence on a hosted API and let teams choose where prompts are processed.",
+          "technical": "Self-hosting changes the inference boundary. Teams can manage logging, latency, and availability locally, while taking on deployment and maintenance."
+        },
+        "action": {
+          "simple": "Look up your computer’s memory, then check the model card for a supported way to try the smaller model.",
+          "professional": "Check hardware and runtime compatibility. Pilot a narrow task with non-sensitive inputs and compare speed and answer quality.",
+          "technical": "Use the published model card to select a compatible runtime and prompt format. Measure memory use, throughput, and outcomes on representative tasks."
+        },
+        "limits": {
+          "simple": "It can still get answers wrong. A computer with enough memory may still be slow.",
+          "professional": "Hardware, context size, and runtime affect usable speed and memory. The model can make factual mistakes.",
+          "technical": "The model card documents training and behavior limits. Treat memory figures as deployment guidance and validate latency and correctness for your workload."
+        }
+      }
+    },
+    {
+      "slug": "gpt-5",
+      "category": "AI",
+      "kind": "Model",
+      "title": "GPT-5 brings fast answers and deeper thinking together",
+      "dek": "The original GPT-5 release used a router to choose when a question needed more thinking.",
+      "published_at": "2025-08-07",
+      "minutes": 2,
+      "tags": ["OpenAI", "GPT-5", "reasoning", "routing", "thinking"],
+      "sources": [
+        {
+          "publisher": "OpenAI",
+          "title": "Introducing GPT-5",
+          "url": "https://openai.com/index/introducing-gpt-5/"
+        }
+      ],
+      "art": {
+        "src": "/images/reasoning.webp",
+        "alt": "Layered graphite glass reflecting chartreuse light",
+        "credit": "NXT. original illustration · AI-generated"
+      },
+      "sections": {
+        "what": {
+          "simple": "OpenAI introduced GPT-5 in August 2025. It could spend more time on a hard question than on an easy one.",
+          "professional": "The GPT-5 launch presented one ChatGPT experience with a fast model, a reasoning model, and routing between them.",
+          "technical": "The documented launch system used a real-time router to select a response path based on factors such as complexity, tools, and user intent."
+        },
+        "how": {
+          "simple": "Think of it like answering a quick quiz question from memory and getting out a notebook for a harder problem.",
+          "professional": "The router selects when to use a more deliberative model based on the request and the available execution options.",
+          "technical": "OpenAI describes a distinct efficient path and reasoning path with routing that considers prompt complexity and explicit user instructions."
+        },
+        "why": {
+          "simple": "A single chat can help with both a quick idea and a problem that needs more steps.",
+          "professional": "Routing reduces the need to manually select a reasoning mode for each prompt.",
+          "technical": "Automatic routing shifts part of the latency and reasoning trade-off from client configuration into the product execution layer."
+        },
+        "action": {
+          "simple": "Try an easy question and a harder one. Check either answer before using it for something important.",
+          "professional": "Compare responses on mundane and multi-step tasks and verify important details with independent sources.",
+          "technical": "Evaluate latency and correctness by task class. Check the current model documentation before relying on historical availability."
+        },
+        "limits": {
+          "simple": "Spending more time thinking still does not guarantee a right answer.",
+          "professional": "The launch configuration is historical. Model behavior, product access, and feature names can change.",
+          "technical": "The vendor's release descriptions characterize its own launch. They cannot establish reliability for an untested task distribution."
+        }
+      }
+    },
+    {
+      "slug": "apple-foundation-models",
+      "category": "Technology",
+      "kind": "Tool",
+      "title": "Apple opens its on-device AI model to app developers",
+      "dek": "A new framework lets supported apps use Apple Intelligence on the device, even when a connection drops.",
+      "published_at": "2025-06-09",
+      "minutes": 2,
+      "tags": ["Apple", "Foundation Models", "on device", "offline", "Swift", "developer"],
+      "sources": [
+        {
+          "publisher": "Apple",
+          "title": "Apple Intelligence and the Foundation Models framework",
+          "url": "https://www.apple.com/newsroom/2025/06/apple-intelligence-gets-even-more-powerful-with-new-capabilities-across-apple-devices/"
+        },
+        {
+          "publisher": "Apple",
+          "title": "Foundation Models framework documentation",
+          "url": "https://developer.apple.com/documentation/foundationmodels"
+        }
+      ],
+      "art": {
+        "src": "/images/laptop.webp",
+        "alt": "Silver laptop with its screen ajar on a light stone desk",
+        "credit": "NXT. original illustration · AI-generated"
+      },
+      "sections": {
+        "what": {
+          "simple": "Apple announced a tool so apps can use the AI already on supported Apple devices.",
+          "professional": "Apple introduced Foundation Models, a framework giving developers access to its on-device language model.",
+          "technical": "The Foundation Models framework exposes on-device language generation to Apple-platform developers through a Swift API."
+        },
+        "how": {
+          "simple": "An app asks the model inside the device for help. It can work even when there is no internet connection.",
+          "professional": "The framework delegates supported inference to the on-device model. Structured responses can be integrated into app features.",
+          "technical": "Developers can request structured generation and supply tools. Model availability depends on device and Apple Intelligence settings."
+        },
+        "why": {
+          "simple": "An app could organize notes or help with a game without sending the request to a server.",
+          "professional": "Device-local inference makes some language features viable offline and changes their data-handling requirements.",
+          "technical": "Shipping inference on supported devices can simplify offline paths and reduce hosted inference calls for bounded tasks."
+        },
+        "action": {
+          "simple": "Look for an app that says it uses Apple Intelligence, and check whether it works with your device.",
+          "professional": "Prototype one small feature, test without a network connection, and design a fallback for unavailable devices.",
+          "technical": "Use the SDK availability checks and validate generated structures and tool results against application invariants."
+        },
+        "limits": {
+          "simple": "The feature needs a supported device, and the AI can still misunderstand.",
+          "professional": "Device support, language availability, operating system, and settings affect access. Generated output still needs review.",
+          "technical": "Model availability and capability are explicit runtime constraints. Validate output and provide a non-generative fallback."
+        }
+      }
+    },
+    {
+      "slug": "webb-twa-7",
+      "category": "Science",
+      "kind": "Research",
+      "title": "Webb spots a possible planet around a nearby star",
+      "dek": "A faint infrared point may be a Saturn-mass planet hiding in a young star’s ring of dust.",
+      "published_at": "2025-06-25",
+      "minutes": 3,
+      "tags": ["NASA", "Webb", "TWA 7", "exoplanet", "astronomy", "space", "Saturn"],
+      "sources": [
+        {
+          "publisher": "NASA Science",
+          "title": "Likely Saturn-mass planet imaged by Webb",
+          "url": "https://science.nasa.gov/missions/webb/likely-saturn-mass-planet-imaged-by-nasa-webb-is-lightest-ever-seen/"
+        },
+        {
+          "publisher": "NASA Science",
+          "title": "TWA 7 image and observation details",
+          "url": "https://science.nasa.gov/asset/webb/twa-7-miri-vlt-image/"
+        }
+      ],
+      "art": {
+        "src": "/images/exoplanet.webp",
+        "alt": "Illustration of a small planet in a dusty disk around a young star",
+        "credit": "NXT. original illustration · AI-generated"
+      },
+      "sections": {
+        "what": {
+          "simple": "Scientists using the Webb telescope saw a light that could come from a planet around a star called TWA 7.",
+          "professional": "Webb observations revealed a candidate planet in the debris disk around the young star TWA 7.",
+          "technical": "MIRI coronagraphic observations detected a point source in the circumstellar debris disk. The candidate is designated TWA 7 b."
+        },
+        "how": {
+          "simple": "The star is much brighter than the dot. Webb uses a special cover to block some of the starlight and see what is nearby.",
+          "professional": "Webb's mid-infrared coronagraph suppresses starlight, making fainter objects near the star easier to detect.",
+          "technical": "The MIRI coronagraph attenuates stellar light at the observation wavelength. Comparison with disk imagery places the source near a ring feature."
+        },
+        "why": {
+          "simple": "Seeing a planet directly gives scientists another way to learn how planets grow inside rings of dust.",
+          "professional": "The candidate extends the kinds of planets researchers can investigate through direct imaging in young systems.",
+          "technical": "Direct imaging samples planet properties at wide separation and can constrain the connection between companions and debris-disk structure."
+        },
+        "action": {
+          "simple": "Open the NASA image and compare the little bright dot with the circle of dust around it.",
+          "professional": "Inspect the annotated image and distinguish the candidate from the background source.",
+          "technical": "Use the linked observation details to check the instrument, filter, and source identification before interpreting the image."
+        },
+        "limits": {
+          "simple": "A bright dot is a clue. More measurements are needed to know if it is a planet and how heavy it is.",
+          "professional": "The mass is an initial estimate, and the detection is presented as a candidate in the source report.",
+          "technical": "Estimated properties depend on the available photometry and physical models. Follow-up observations can test the interpretation."
+        }
+      }
+    },
+    {
+      "slug": "notebooklm-video",
+      "category": "AI",
+      "kind": "Tool",
+      "title": "NotebookLM turns your sources into narrated videos",
+      "dek": "Google added Video Overviews that explain the material in a notebook with narrated slides.",
+      "published_at": "2025-07-29",
+      "minutes": 2,
+      "tags": ["Google", "NotebookLM", "video overviews", "research", "notes", "slides"],
+      "sources": [
+        {
+          "publisher": "Google",
+          "title": "NotebookLM Video Overviews and Studio updates",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/notebooklm-video-overviews-studio-upgrades/"
+        }
+      ],
+      "art": {
+        "src": "/images/notebook.webp",
+        "alt": "An open paper notebook with drawings, a pencil, and a film slide in daylight",
+        "credit": "NXT. original illustration · AI-generated"
+      },
+      "sections": {
+        "what": {
+          "simple": "Google added a way for NotebookLM to make a short video from the sources in a notebook.",
+          "professional": "NotebookLM introduced Video Overviews, a narrated-slide output generated from notebook sources.",
+          "technical": "The first Video Overview format combines narration, generated visuals, and selected elements from user-provided material."
+        },
+        "how": {
+          "simple": "You give it things to read. It turns some of the ideas into pictures and reads an explanation out loud.",
+          "professional": "The tool picks themes from source material, generates an explanation, and pairs it with visuals and extracts.",
+          "technical": "It produces a sequential slide-based artifact drawing on input visuals and text alongside generated narration."
+        },
+        "why": {
+          "simple": "A picture and a voice can make it easier to start learning about a tricky subject.",
+          "professional": "The format gives learners another entry point for dense material and source-heavy research.",
+          "technical": "Generated overviews can aid orientation, while source inspection remains necessary for precision and traceability."
+        },
+        "action": {
+          "simple": "Try it with a short public document. Check the part you found most interesting against the original.",
+          "professional": "Use a small, trusted notebook to compare the overview with the underlying sources.",
+          "technical": "Check whether important claims and visuals correspond to the supplied material before sharing the output."
+        },
+        "limits": {
+          "simple": "The video may miss a detail or explain something badly. Keep the original close by.",
+          "professional": "Generated overviews can misstate or omit details. Feature availability described at launch may evolve.",
+          "technical": "Treat output as a derived artifact with possible omissions and synthesis errors. Verify claims against primary inputs."
+        }
+      }
+    },
+    {
+      "slug": "gemini-flash",
+      "category": "AI",
+      "kind": "Model",
+      "title": "Gemini Flash lets developers choose how much it thinks",
+      "dek": "Google’s Gemini 2.5 Flash preview introduced a reasoning budget that developers could tune.",
+      "published_at": "2025-04-17",
+      "minutes": 2,
+      "tags": ["Google", "Gemini 2.5 Flash", "thinking budget", "reasoning", "API"],
+      "sources": [
+        {
+          "publisher": "Google",
+          "title": "Gemini 2.5 Flash preview",
+          "url": "https://blog.google/products-and-platforms/products/gemini/gemini-2-5-flash-preview/"
+        }
+      ],
+      "art": null,
+      "sections": {
+        "what": {
+          "simple": "Google showed a model that lets app makers give it more or less time to think.",
+          "professional": "Google introduced a preview of Gemini 2.5 Flash with adjustable reasoning effort.",
+          "technical": "The initial preview supported controlling thinking with a budget and disabling thinking for some requests."
+        },
+        "how": {
+          "simple": "A simple question can get a quick answer. For a tricky task, an app can give the model more thinking room.",
+          "professional": "A thinking budget controls the resources the model can use for reasoning, affecting cost and latency.",
+          "technical": "The request can specify a thinking-token budget within the configuration supported by the chosen model version."
+        },
+        "why": {
+          "simple": "Apps can choose when waiting a little longer is worth it.",
+          "professional": "Developers can evaluate how much reasoning helps each task rather than use the same setting everywhere.",
+          "technical": "Reasoning budgets create a quality, latency, and cost tuning surface that can be tested by task class."
+        },
+        "action": {
+          "simple": "Try a simple and a difficult example. Check whether the answer really improves when the model thinks longer.",
+          "professional": "Test two reasoning settings on the same prompts and compare correctness and response time.",
+          "technical": "Measure latency, token usage, and task accuracy across budget settings using the current API documentation."
+        },
+        "limits": {
+          "simple": "More thinking does not promise the answer will be right.",
+          "professional": "The source describes a preview. API names, limits, and availability can change.",
+          "technical": "Budget effects are workload dependent. Preview behavior should be rechecked before selecting a production configuration."
+        }
+      }
+    },
+    {
+      "slug": "genie-3",
+      "category": "AI",
+      "kind": "Research",
+      "title": "Genie 3 makes interactive worlds from a prompt",
+      "dek": "Google DeepMind’s research model generates scenes that a person can move through in real time.",
+      "published_at": "2025-08-05",
+      "minutes": 2,
+      "tags": ["Google DeepMind", "Genie 3", "world models", "interactive", "simulation"],
+      "sources": [
+        {
+          "publisher": "Google DeepMind",
+          "title": "Genie 3 research announcement",
+          "url": "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/"
+        }
+      ],
+      "art": {
+        "src": "/images/world.webp",
+        "alt": "Illustrative mountain valley with subtly faceted terrain in the foreground",
+        "credit": "NXT. original illustration · AI-generated"
+      },
+      "sections": {
+        "what": {
+          "simple": "Researchers showed a tool that can turn a written idea into a world you can move around inside.",
+          "professional": "DeepMind presented Genie 3, a research world model for generating navigable environments from text.",
+          "technical": "Genie 3 conditions generated world frames on text and interactive controls, supporting real-time navigation."
+        },
+        "how": {
+          "simple": "When you choose where to go, the model draws what it thinks you would see next.",
+          "professional": "The system responds to navigation and can incorporate text prompts that change an event in the environment.",
+          "technical": "Autoregressive visual generation carries state across frames and incorporates action inputs and promptable events."
+        },
+        "why": {
+          "simple": "It gives researchers another way to build places for AI to practice.",
+          "professional": "Interactive generation could create varied simulated environments for experiments or prototyping.",
+          "technical": "Controllable generated environments offer a research path for agent training, though validity depends on the task and world dynamics."
+        },
+        "action": {
+          "simple": "Watch the demonstration and look at what happens when a person moves or changes the prompt.",
+          "professional": "Review the examples for how scenes respond to movement and descriptions of new events.",
+          "technical": "Use the published demos to distinguish visual persistence from reliable state, physics, or repeatability."
+        },
+        "limits": {
+          "simple": "These worlds can change unexpectedly. They are examples made by a research system.",
+          "professional": "DeepMind describes limited consistency over time and other capabilities as research-stage.",
+          "technical": "A coherent visual sequence does not establish physical validity. The report discusses constraints on duration and interactions."
+        }
+      }
+    },
+    {
+      "slug": "blue-ghost",
+      "category": "Science",
+      "kind": "Research",
+      "title": "Blue Ghost puts ten NASA instruments on the Moon",
+      "dek": "Firefly’s lander reached the Moon’s Mare Crisium basin and delivered a suite of science instruments.",
+      "published_at": "2025-03-04",
+      "minutes": 2,
+      "tags": ["NASA", "Firefly", "Blue Ghost", "Moon", "lunar", "Mare Crisium"],
+      "sources": [
+        {
+          "publisher": "NASA",
+          "title": "Blue Ghost Lands on Moon",
+          "url": "https://www.nasa.gov/image-article/blue-ghost-lands-on-moon/"
+        },
+        {
+          "publisher": "NASA",
+          "title": "Lunar landing camera study",
+          "url": "https://www.nasa.gov/general/nasa-cameras-on-blue-ghost-capture-first-of-its-kind-moon-landing-footage/"
+        }
+      ],
+      "art": {
+        "src": "/images/moon.webp",
+        "alt": "Illustration of a robotic lander casting shadows on the powdery lunar surface",
+        "credit": "NXT. original illustration · AI-generated"
+      },
+      "sections": {
+        "what": {
+          "simple": "Firefly’s Blue Ghost landed on the Moon on March 2, 2025, with ten instruments for NASA.",
+          "professional": "Blue Ghost Mission 1 landed near Mons Latreille in Mare Crisium and delivered ten NASA science and technology payloads.",
+          "technical": "Firefly carried ten NASA instruments on a Commercial Lunar Payload Services delivery to the near-side Mare Crisium basin."
+        },
+        "how": {
+          "simple": "A robotic lander carried the tools to the Moon. Some cameras watched how the engine kicked up dust during landing.",
+          "professional": "The lander delivered instruments that studied the lunar environment, including camera observations of the descent plume.",
+          "technical": "SCALPSS captured stereo imagery of engine plume interactions with lunar regolith during the descent."
+        },
+        "why": {
+          "simple": "Knowing how moon dust moves can help people make better landers in the future.",
+          "professional": "Lunar payload delivery gives teams direct measurements to inform future surface operations.",
+          "technical": "Plume and regolith observations can inform landing site preparation and constraints for future lunar missions."
+        },
+        "action": {
+          "simple": "Look at the NASA photos and try to spot the lander’s shadow.",
+          "professional": "Review imagery from the landing alongside the explanation of the instrument that captured it.",
+          "technical": "Inspect the camera-study details for observation geometry and the limitations NASA notes for preliminary footage."
+        },
+        "limits": {
+          "simple": "The mission covered one part of the Moon and a short time there.",
+          "professional": "Observations come from this landing and operating window. Conditions elsewhere can differ.",
+          "technical": "Extrapolating observations requires accounting for the vehicle, surface material, and descent profile."
+        }
+      }
+    },
+    {
+      "slug": "club-world-cup",
+      "category": "Sports",
+      "kind": "Story",
+      "title": "Chelsea wins the expanded FIFA Club World Cup",
+      "dek": "Chelsea beat Paris Saint-Germain 3–0 in the final of the 2025 tournament.",
+      "published_at": "2025-07-13",
+      "minutes": 2,
+      "tags": ["Chelsea", "PSG", "FIFA", "football", "soccer", "Cole Palmer"],
+      "sources": [
+        {
+          "publisher": "FIFA",
+          "title": "Chelsea–Paris Saint-Germain final report",
+          "url": "https://www.fifa.com/en/articles/chelsea-paris-saint-germain-highlights-match-report"
+        },
+        {
+          "publisher": "FIFA",
+          "title": "2025 Club World Cup knockout results",
+          "url": "https://www.fifa.com/en/tournaments/mens/club-world-cup/usa-2025/articles/knockout-stage-bracket-play-offs-match-schedule"
+        }
+      ],
+      "art": null,
+      "sections": {
+        "what": {
+          "simple": "Chelsea won the 2025 club tournament by beating Paris Saint-Germain three goals to zero.",
+          "professional": "Chelsea defeated PSG 3–0 in the FIFA Club World Cup final on July 13.",
+          "technical": "The final at MetLife Stadium ended 3–0 after Chelsea scored all three goals in the first half."
+        },
+        "how": {
+          "simple": "Cole Palmer scored twice and helped João Pedro score another goal before halftime.",
+          "professional": "Palmer scored twice and assisted João Pedro, giving Chelsea a three-goal lead at the break.",
+          "technical": "FIFA records Palmer goals in the 22nd and 30th minutes and João Pedro's goal in the 43rd."
+        },
+        "why": {
+          "simple": "The tournament lets clubs from different parts of the world play each other.",
+          "professional": "The expanded tournament brought clubs from multiple leagues into a shared competition.",
+          "technical": "The 2025 format gathered 32 clubs, followed by knockout rounds from the round of 16 onward."
+        },
+        "action": {
+          "simple": "Watch the official highlights and follow the ball before the third goal.",
+          "professional": "Use FIFA's highlights and results to compare the final with earlier knockout matches.",
+          "technical": "Cross-reference the match report with the official bracket to reconstruct the tournament path."
+        },
+        "limits": {
+          "simple": "The score tells you who won that day. It cannot tell you who will win next time.",
+          "professional": "One final is a limited basis for judging a team's quality across a season.",
+          "technical": "The reported result and events are observed outcomes. Tactical or predictive claims need additional data."
+        }
+      }
+    },
+    {
+      "slug": "switch-2",
+      "category": "Entertainment",
+      "kind": "Story",
+      "title": "Nintendo Switch 2 arrives with built-in group chat",
+      "dek": "The new hybrid console launched on June 5 with GameChat and Mario Kart World.",
+      "published_at": "2025-06-05",
+      "minutes": 2,
+      "tags": ["Nintendo", "Switch 2", "GameChat", "gaming", "console", "Mario Kart World"],
+      "sources": [
+        {
+          "publisher": "Nintendo",
+          "title": "Nintendo Switch 2 launch announcement",
+          "url": "https://www.nintendo.com/us/whatsnew/power-up-your-play-with-nintendo-switch-2-and-mario-kart-world-launching-today/"
+        }
+      ],
+      "art": null,
+      "sections": {
+        "what": {
+          "simple": "Nintendo released the Switch 2 on June 5, 2025. Friends can talk online while they play.",
+          "professional": "Switch 2 launched with GameChat, a system feature for voice and screen sharing, alongside Mario Kart World.",
+          "technical": "Nintendo's June 5 release documents the system launch and GameChat's integration with the console experience."
+        },
+        "how": {
+          "simple": "The console can play on a TV or in your hands. GameChat lets friends join a conversation while playing.",
+          "professional": "The device keeps a hybrid docked and handheld format and adds a system-level communication feature.",
+          "technical": "GameChat supports voice and shared game screens, with optional hardware for video chat and service requirements."
+        },
+        "why": {
+          "simple": "Friends can keep talking even when they choose different games.",
+          "professional": "System-level communication supports social play without requiring each game to implement its own chat.",
+          "technical": "The feature places communication in the console layer, separate from per-title multiplayer implementation."
+        },
+        "action": {
+          "simple": "Check which games you want and what you need before you buy or set up one.",
+          "professional": "Check game compatibility, accessory requirements, and current service terms for your region.",
+          "technical": "Verify supported peripherals, network requirements, and current online subscription policies in the official documentation."
+        },
+        "limits": {
+          "simple": "Some older games and accessories may work differently. Online features have rules and requirements.",
+          "professional": "Software compatibility and GameChat access depend on the title, accessories, region, and service conditions.",
+          "technical": "Launch details are a dated reference. Confirm title-level compatibility and post-launch access conditions separately."
+        }
+      }
+    },
+    {
+      "slug": "crane-clean-energy",
+      "category": "Business",
+      "kind": "Story",
+      "title": "Microsoft backs a planned nuclear plant restart",
+      "dek": "A 20-year power agreement ties data-center electricity demand to the planned restart of Three Mile Island Unit 1.",
+      "published_at": "2024-09-20",
+      "minutes": 3,
+      "tags": [
+        "Microsoft",
+        "Constellation",
+        "Crane Clean Energy",
+        "nuclear",
+        "data center",
+        "energy"
+      ],
+      "sources": [
+        {
+          "publisher": "Constellation",
+          "title": "Crane Clean Energy Center and Microsoft agreement",
+          "url": "https://www.constellationenergy.com/news/2024/Constellation-to-Launch-Crane-Clean-Energy-Center-Restoring-Jobs-and-Carbon-Free-Power-to-The-Grid.html"
+        }
+      ],
+      "art": {
+        "src": "/images/energy.webp",
+        "alt": "Generic electrical substation and transmission lines in a quiet landscape",
+        "credit": "NXT. original illustration · AI-generated"
+      },
+      "sections": {
+        "what": {
+          "simple": "Microsoft agreed to buy electricity from a power plant that Constellation wants to reopen in Pennsylvania.",
+          "professional": "Constellation announced a 20-year power-purchase agreement with Microsoft supporting a planned restart of Three Mile Island Unit 1.",
+          "technical": "The announced off-take contract supports the proposed restart of Unit 1 under the Crane Clean Energy Center project."
+        },
+        "how": {
+          "simple": "The deal gives the power company a customer for the electricity if the plant can reopen.",
+          "professional": "A long-term buyer can make investment in returning a generating unit to service more financially viable.",
+          "technical": "The power-purchase agreement provides a commercial path for output, while restart still requires plant work and regulatory approvals."
+        },
+        "why": {
+          "simple": "Data centers use electricity, and their operators are looking for ways to supply it.",
+          "professional": "The agreement illustrates how large data-center buyers can influence investment in electricity supply.",
+          "technical": "Data-center procurement can encourage projects that provide firm generation, subject to grid and operating constraints."
+        },
+        "action": {
+          "simple": "Read the original announcement and look for words like planned or expected.",
+          "professional": "Track the independently documented licensing and construction milestones before assuming new supply.",
+          "technical": "Use regulator and operator updates to distinguish contractual commitment from permitted operation and delivered generation."
+        },
+        "limits": {
+          "simple": "The agreement is a plan. It does not tell us that the plant has started making power again.",
+          "professional": "The announcement describes the deal at signing. Restart execution depends on work and approvals.",
+          "technical": "Treat forecasts as dated project estimates. An off-take agreement is distinct from regulatory clearance and commercial operation."
+        }
+      }
+    }
+  ]
+}

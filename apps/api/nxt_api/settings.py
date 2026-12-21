@@ -1,0 +1,57 @@
+from typing import Literal, Self
+from urllib.parse import urlsplit
+
+from pydantic import BaseModel, Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def https_url(value: str) -> str:
+    url = urlsplit(value)
+    if url.scheme != "https" or not url.hostname or url.username or url.password:
+        raise ValueError("Expected an HTTPS URL without embedded credentials")
+    return value
+
+
+class Feed(BaseModel):
+    url: str
+    publisher: str = Field(min_length=1, max_length=100)
+    category: Literal["AI", "Technology", "Science", "Business", "Sports", "Entertainment"]
+    kind: Literal["Story", "Model", "Tool", "Research"] = "Story"
+    source_hosts: list[str] = Field(default_factory=list, max_length=10)
+
+    validate_url = field_validator("url")(https_url)
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="NXT_",
+        env_file=".env",
+        env_ignore_empty=True,
+        extra="ignore",
+        hide_input_in_errors=True,
+    )
+
+    mode: Literal["demo", "live"] = "demo"
+    database_url: SecretStr | None = None
+    llm_provider: Literal["extractive", "openai-compatible"] = "extractive"
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_api_key: SecretStr | None = None
+    llm_model: str | None = None
+    feeds: list[Feed] = Field(default_factory=list, max_length=30)
+    ingest_interval_seconds: int = Field(default=900, ge=60, le=86400)
+
+    @model_validator(mode="after")
+    def require_live_configuration(self) -> Self:
+        if self.mode == "live":
+            if not self.database_url:
+                raise ValueError("NXT_DATABASE_URL is required in live mode")
+            if urlsplit(self.database_url.get_secret_value()).scheme not in {
+                "postgres",
+                "postgresql",
+            }:
+                raise ValueError("NXT_DATABASE_URL must be a PostgreSQL connection URL")
+        if self.mode == "live" and self.llm_provider == "openai-compatible":
+            https_url(self.llm_base_url)
+            if not self.llm_model or not self.llm_api_key:
+                raise ValueError("NXT_LLM_MODEL and NXT_LLM_API_KEY are required for this provider")
+        return self
