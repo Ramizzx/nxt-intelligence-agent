@@ -1,0 +1,25 @@
+{
+  "name": "nxt-intelligence",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @nxt/web dev",
+    "start": "pnpm --filter @nxt/web start",
+    "build": "pnpm --filter @nxt/web build",
+    "lint": "pnpm --filter @nxt/web lint",
+    "typecheck": "pnpm --filter @nxt/web typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.10.1",
+    "prettier": "3.10.3"
+  }
+}
