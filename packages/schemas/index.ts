@@ -45,6 +45,26 @@ export const storySchema = z.object({
   minutes: z.number().int().min(1).max(10),
   tags: z.array(z.string()).max(12),
   sources: z.array(sourceSchema).min(1).max(8),
+  takeaway: explanation.nullish(),
+  editorial_score: z.number().min(0).max(100).nullish(),
+  evidence: z
+    .object({
+      claims: z
+        .array(
+          z.object({
+            id: z.string().regex(/^c[1-9]\d*$/),
+            text: z.string().max(280),
+            measurement: z.enum(["none", "vendor_reported", "independently_measured"]),
+            source_urls: z
+              .array(z.url({ protocol: /^https$/ }))
+              .min(1)
+              .max(8),
+          }),
+        )
+        .max(10),
+      fields: z.record(z.string(), z.array(z.string()).max(5)),
+    })
+    .nullish(),
   art: z
     .object({
       src: z.string().regex(/^\/images\/[a-z0-9-]+\.webp$/),

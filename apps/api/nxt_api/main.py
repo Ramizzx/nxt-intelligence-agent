@@ -11,6 +11,7 @@ from agents.editorial.answer import answer_graph
 from agents.personalization.rank import briefing
 
 from .ingestion_admin import ingestion_admin_router
+from .intelligence_admin import intelligence_admin_router
 from .models import (
     AskRequest,
     AskResponse,
@@ -55,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     api.include_router(ingestion_admin_router(settings, database.pool if database else None))
+    api.include_router(intelligence_admin_router(settings, database.pool if database else None))
 
     @api.exception_handler(DatabaseError)
     @api.exception_handler(PoolTimeout)

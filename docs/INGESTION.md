@@ -4,7 +4,7 @@ NXT ingests reviewed sources into a private PostgreSQL catalog. It keeps each so
 
 ## Local setup
 
-1. Apply both [database migrations](../database/migrations) in timestamp order to Supabase or PostgreSQL with pgvector in the `extensions` schema. Compose applies migrations when creating its database. For an existing database that already has the story catalog, apply the [ingestion migration](../database/migrations/20261221133209_news_ingestion.sql) once in a transaction. Preserve the existing volume.
+1. Apply the [database migrations](../database/migrations) in timestamp order to Supabase or PostgreSQL with pgvector in the `extensions` schema. Compose applies migrations when creating its database. Apply any pending migrations to existing databases and preserve the existing volume.
 2. Set `NXT_MODE=live`, `NXT_DATABASE_URL`, and `NXT_WEB_SOURCE=api` in the local environment. The worker uses a database role authorized to write the ingestion tables and drafts. A hosted database connection should verify TLS.
 3. Populate `NXT_SOURCES` with a JSON array of reviewed entries. Replace legacy `NXT_FEEDS` definitions with permission-bearing entries. Keep credentials in environment variables or your deployment’s secret store. Restart workers after changing their source definitions.
 4. Set `NXT_INGEST_ADMIN_TOKEN` to a secret printable ASCII token of at least 32 characters on the API. Open **Settings → Ingestion dashboard** or visit `/admin/ingestion`. The dashboard keeps the operator token in browser memory during the session and requests a fresh snapshot on refresh. Its FastAPI endpoint uses bearer authentication and returns source health, seven-day activity, recent runs, and job failures.
@@ -87,7 +87,7 @@ Canonical URLs and source item IDs identify repeat observations. Exact normalize
 
 pgvector ranks recent articles of the same category within the same embedding space. A similarity of 0.83 can join a cluster. A score of 0.96 plus substantial title overlap can mark another article as a near-duplicate. Checks for conflicting model versions keep distinct releases apart. Similarity is a matching signal, and editors retain the authoritative publication decision. Deterministic URL and title matching runs independently of embeddings.
 
-The leading article comes from the highest-ranked available primary source where possible. Automated AI and technology Model or Tool drafts require a primary excerpt. Secondary evidence may support other coverage with attribution. Set `NXT_LLM_PROVIDER=openai-compatible` and the documented LLM settings to enable drafting for sources authorized for model processing. Drafts and public stories keep their original sources and bylines. The operator can inspect drafts and publish them through the existing workflow.
+The leading article comes from the highest-ranked available primary source where possible. Set `NXT_LLM_PROVIDER=openai-compatible` and the documented LLM settings to run a cluster through research, verification, editorial ranking, and quality control. Drafts and public stories keep their original sources and bylines. The operator can inspect the evidence and publish eligible drafts. [Intelligence workflow](INTELLIGENCE.md)
 
 ## Add another connector
 

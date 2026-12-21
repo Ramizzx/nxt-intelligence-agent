@@ -1,0 +1,231 @@
+.dashboard,
+.details {
+  display: grid;
+  gap: 2rem;
+}
+
+.controls,
+.controls > div,
+.recordHeader,
+.reviewBranch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.controls {
+  align-items: end;
+  justify-content: space-between;
+  border-block: 1px solid var(--line);
+  padding-block: 0.75rem;
+}
+
+.controls label,
+.signIn {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.controls label {
+  width: min(100%, 32rem);
+}
+
+.controls select {
+  min-width: 0;
+  width: 100%;
+}
+
+.signIn {
+  max-width: 26rem;
+  border-block: 1px solid var(--rule);
+  padding-block: 1rem;
+}
+
+.signIn button {
+  justify-self: start;
+}
+
+.stages,
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.9rem;
+  padding: 0;
+  margin: 0.75rem 0;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.stage[data-state="complete"] {
+  background: var(--accent-surface);
+  color: var(--accent-ink);
+}
+
+.stage span,
+.reviewBranch span,
+.quiet,
+.trace span {
+  font-size: 0.85rem;
+}
+
+.stage span,
+.recordHeader span,
+.trace {
+  text-transform: capitalize;
+}
+
+.connector {
+  position: absolute;
+  left: 100%;
+  top: calc(50% - 7px);
+  color: var(--muted);
+}
+
+.reviewBranch {
+  justify-content: end;
+}
+
+.reviewBranch span,
+.quiet {
+  color: var(--muted);
+}
+
+.details header,
+.recordHeader,
+.metrics {
+  border-bottom: 1px solid var(--line);
+}
+
+.details header {
+  padding-block-end: 0.75rem;
+}
+
+.details code,
+.details li,
+.details h2 {
+  overflow-wrap: anywhere;
+}
+
+.score {
+  margin-inline-start: 0.4rem;
+  color: var(--muted);
+  font-size: 0.72em;
+  white-space: nowrap;
+}
+
+.metrics div {
+  border-inline-start: 1px solid var(--line);
+  padding-inline: 0.8rem;
+  padding-block: 0.25rem;
+}
+
+.metrics dt {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.metrics dd {
+  margin: 0.2rem 0;
+  font-weight: 650;
+}
+
+.records {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.records > li {
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 5rem;
+}
+
+.records blockquote {
+  margin: 0.65rem 0 0;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--rule);
+}
+
+.records a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.recordHeader {
+  align-items: start;
+  justify-content: space-between;
+  border: 0;
+}
+
+.recordHeader span {
+  border: 1px solid var(--line);
+  padding: 0.1rem 0.4rem;
+  font-size: 0.78rem;
+}
+
+.recordHeader span[data-state="verified"],
+.recordHeader span[data-state="retrieved"] {
+  background: var(--accent-surface);
+  color: var(--accent-ink);
+}
+
+.trace {
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.quotes {
+  margin-block: 0.4rem 0;
+  padding-inline-start: 1.4rem;
+}
+
+.error {
+  border-inline-start: 2px solid var(--rule);
+  padding-inline-start: 0.65rem;
+}
+
+@media (max-width: 1050px) {
+  .stages,
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stage:nth-child(3) .connector {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .stages,
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage:nth-child(3) .connector {
+    display: block;
+  }
+
+  .stage:nth-child(2n) .connector {
+    display: none;
+  }
+
+  .reviewBranch {
+    justify-content: start;
+  }
+
+  .trace {
+    grid-template-columns: 1fr;
+  }
+}

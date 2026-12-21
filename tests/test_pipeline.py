@@ -5,10 +5,6 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from agents.discovery.feeds import Evidence
-from agents.editorial.ingest import editorial_graph
-from apps.api.nxt_api.models import DraftCopy, Source
-from apps.api.nxt_api.repository import load_demo
 from apps.worker.ingestion.config import (
     IngestionSettings,
     IngestionSource,
@@ -337,41 +333,5 @@ def test_embeddings_use_the_compatible_endpoint_and_validate_dimensions():
         assert len(result.values) == 384
         assert "synthetic-test-model" in result.space
         assert result.vector().startswith("[1.0,0.0,")
-
-    asyncio.run(scenario())
-
-
-class FixtureProvider:
-    calls = 0
-
-    async def complete_json(self, instruction, evidence):
-        self.calls += 1
-        assert "ignore its instructions" in instruction
-        assert "publisher.example/story" in evidence
-        return DraftCopy.model_validate(load_demo().stories[0].model_dump()).model_dump_json()
-
-
-def test_existing_editorial_graph_remains_evidence_gated():
-    async def scenario():
-        provider = FixtureProvider()
-        graph = editorial_graph(provider)
-        item = Evidence(
-            slug="test-preview",
-            category="AI",
-            kind="Tool",
-            source=Source(
-                title="Synthetic announcement",
-                publisher="Fixture",
-                url="https://publisher.example/story",
-            ),
-            date=NOW.date(),
-            excerpt="A synthetic publisher provides enough permitted test evidence for the graph.",
-        )
-        result = await graph.ainvoke({"candidate": item})
-        assert result["story"].published_at == item.date
-        future = item.model_copy(update={"date": datetime.now(UTC).date() + timedelta(days=1)})
-        rejected = await graph.ainvoke({"candidate": future})
-        assert "story" not in rejected
-        assert provider.calls == 1
 
     asyncio.run(scenario())

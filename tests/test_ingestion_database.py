@@ -1,18 +1,17 @@
 import asyncio
 import math
-import os
-from pathlib import Path
 from uuid import uuid4
 
 import httpx
-import psycopg
-import pytest
 from fastapi import FastAPI
 
-from agents.editorial.ingest import editorial_graph
+from agents.intelligence.config import IntelligenceSettings
+from agents.intelligence.model import EditorialModels
+from agents.intelligence.research import Research
+from agents.intelligence.schemas import ReviewDecision
 from apps.api.nxt_api.ingestion_admin import ingestion_admin_router
-from apps.api.nxt_api.models import DraftCopy
-from apps.api.nxt_api.repository import PostgresRepository, load_demo, select
+from apps.api.nxt_api.intelligence_admin import intelligence_admin_router
+from apps.api.nxt_api.repository import PostgresRepository, select
 from apps.api.nxt_api.settings import Settings
 from apps.worker.ingestion.config import IngestionSettings, IngestionSource, Permission
 from apps.worker.ingestion.embedding import Embedding
@@ -20,17 +19,8 @@ from apps.worker.ingestion.http import PublisherHTTP
 from apps.worker.ingestion.queue import MAX_ATTEMPTS
 from apps.worker.ingestion.service import IngestionWorker
 from apps.worker.ingestion.storage import IngestionStore, conflicting_versions
-
-
-def migrate(dsn):
-    with psycopg.connect(dsn, connect_timeout=5) as connection:
-        for table, suffix in (
-            ("stories", "story_catalog"),
-            ("ingestion_sources", "news_ingestion"),
-        ):
-            if not connection.execute("select to_regclass(%s)", ("nxt." + table,)).fetchone()[0]:
-                file = next(Path("database/migrations").glob("*_" + suffix + ".sql"))
-                connection.execute(file.read_text(encoding="utf-8"))
+from apps.worker.intelligence_runner import IntelligenceRunner
+from apps.worker.intelligence_store import IntelligenceStore, postgres_checkpoints
 
 
 async def nothing(*_):
@@ -52,29 +42,13 @@ class FixtureEmbeddings:
         return Embedding(self.label, (similarity, math.sqrt(1 - similarity**2), *([0.0] * 382)))
 
 
-class EditorialFixture:
-    def __init__(self):
-        self.calls = []
-
-    async def complete_json(self, instruction, evidence):
-        self.calls.append(evidence)
-        assert "official.example" in evidence
-        base = DraftCopy.model_validate(load_demo().stories[0].model_dump())
-        return base.model_copy(
-            update={"title": "Synthetic Atlas developer preview"}
-        ).model_dump_json()
-
-
 def test_version_guards_keep_distinct_releases_apart():
     assert conflicting_versions("OpenAI introduces GPT-5", "News about GPT-5.1")
     assert not conflicting_versions("OpenAI introduces GPT-5", "GPT-5 reaches users")
 
 
-def test_news_pipeline_database_and_authenticated_dashboard():
-    dsn = os.environ.get("NXT_TEST_DATABASE_URL")
-    if not dsn:
-        pytest.skip("Set NXT_TEST_DATABASE_URL for a disposable pgvector database")
-    migrate(dsn)
+def test_news_pipeline_database_and_authenticated_dashboard(migrated_database, fixture_model):
+    dsn = migrated_database
     nonce = uuid4().hex[:10]
     permission = Permission(
         terms_url="https://publisher.example/fixture-license",
@@ -161,23 +135,46 @@ def test_news_pipeline_database_and_authenticated_dashboard():
         catalog = PostgresRepository(dsn)
         active = [wire, official, mirror, similar, broken, spare, promote]
         classifier = FixtureEmbeddings(nonce)
-        provider = EditorialFixture()
+        provider = fixture_model()
+        intelligence = IntelligenceSettings()
         async with (
             catalog.pool,
             httpx.AsyncClient(transport=httpx.MockTransport(feed_response)) as client,
+            postgres_checkpoints(dsn) as checkpoints,
         ):
             store = IngestionStore(catalog.pool)
             http = PublisherHTTP(
                 client, "NXTBot/0.2", immediate, store.cooldown, verify_host=nothing, sleep=nothing
             )
-            worker = IngestionWorker(
-                store, active, http, embedder=classifier, draft_graph=editorial_graph(provider)
+            editorial_store = IntelligenceStore(catalog.pool)
+            research = Research(intelligence, active, http)
+            models = EditorialModels(intelligence, provider)
+            workflow = IntelligenceRunner(
+                editorial_store, intelligence, research, models, checkpoints
             )
+            worker = IngestionWorker(store, active, http, embedder=classifier, workflow=workflow)
             await store.sync_sources(IngestionSettings(sources=active).sources)
             for definition in (wire, official, mirror, similar):
                 assert len(await store.schedule(source_id=definition.id, due_only=False)) == 1
                 assert await store.schedule(source_id=definition.id, due_only=False) == []
                 assert await worker.drain(definition.id) >= 2
+                if definition.id == wire.id:
+                    async with catalog.pool.connection() as conn:
+                        cluster = (
+                            await select(
+                                conn,
+                                "select cluster_id from nxt.articles where source_id = %s",
+                                (wire.id,),
+                            )
+                        )[0]["cluster_id"]
+                    review = await editorial_store.latest(cluster)
+                    assert review["status"] == "review"
+                    assert review["snapshot"]["claims"][0]["status"] == "unverified_announcement"
+                    restarted = IntelligenceRunner(
+                        editorial_store, intelligence, research, models, checkpoints
+                    )
+                    await restarted.decide(review["id"], ReviewDecision(action="withhold"))
+                    assert (await editorial_store.get(review["id"]))["reason"] == "editor_withheld"
 
             async with catalog.pool.connection() as conn:
                 rows = await select(
@@ -211,7 +208,10 @@ def test_news_pipeline_database_and_authenticated_dashboard():
                     == 4
                 )
             slug = "event-" + str(rows[0]["cluster_id"])
-            assert len(provider.calls) == 1
+            assert len(provider.calls) == 4
+            cached = await editorial_store.latest(rows[0]["cluster_id"])
+            assert cached["status"] == "ready" and cached["cache_hits"] >= 2
+            assert cached["snapshot"]["story"]["evidence"]["claims"]
             assert await catalog.get(slug) is None
             draft, excerpt = (await catalog.drafts(slug))[0]
             assert draft["sources"][0]["publisher"] == official.publisher
@@ -295,6 +295,7 @@ def test_news_pipeline_database_and_authenticated_dashboard():
             )
             api = FastAPI()
             api.include_router(ingestion_admin_router(settings, catalog.pool))
+            api.include_router(intelligence_admin_router(settings, catalog.pool))
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=api), base_url="http://test"
             ) as admin:
@@ -333,9 +334,38 @@ def test_news_pipeline_database_and_authenticated_dashboard():
                 )
                 assert unexpected_detail not in response.text
                 assert operator_token not in response.text and excerpt not in response.text
+                results = await admin.get(
+                    "/v1/admin/intelligence", headers={"Authorization": f"Bearer {operator_token}"}
+                )
+                assert results.status_code == 200
+                trace_run = next(
+                    run
+                    for run in results.json()["runs"]
+                    if run["cluster_id"] == rows[0]["cluster_id"]
+                )
+                details = await admin.get(
+                    f"/v1/admin/intelligence/{trace_run['id']}",
+                    headers={"Authorization": f"Bearer {operator_token}"},
+                )
+                assert details.status_code == 200 and details.headers["cache-control"] == "no-store"
+                assert any(
+                    trace["stage"] == "quality_control" for trace in details.json()["traces"]
+                )
+                assert (
+                    await admin.get(f"/v1/admin/intelligence/{trace_run['id']}")
+                ).status_code == 401
 
+            async with catalog.pool.connection() as conn:
+                await conn.execute(
+                    "update nxt.ingestion_sources set enabled=false where id=%s", (promote.id,)
+                )
+            assert not await catalog.publish(slug)
+            async with catalog.pool.connection() as conn:
+                await conn.execute(
+                    "update nxt.ingestion_sources set enabled=true where id=%s", (promote.id,)
+                )
             assert await catalog.publish(slug)
-            assert (await catalog.get(slug)).sources[0].publisher == official.publisher
+            assert (await catalog.get(slug)).sources[0].publisher == promote.publisher
 
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(scenario())

@@ -46,6 +46,18 @@ class DraftCopy(BaseModel):
     sections: Sections
 
 
+class StoryClaim(BaseModel):
+    id: str = Field(pattern=r"^c[1-9]\d*$")
+    text: str = Field(max_length=280)
+    measurement: Literal["none", "vendor_reported", "independently_measured"]
+    source_urls: list[str] = Field(min_length=1, max_length=8)
+
+
+class StoryEvidence(BaseModel):
+    claims: list[StoryClaim] = Field(max_length=10)
+    fields: dict[str, list[str]]
+
+
 class Story(DraftCopy):
     slug: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=100)
     category: Category
@@ -55,6 +67,9 @@ class Story(DraftCopy):
     tags: list[str] = Field(default_factory=list, max_length=12)
     sources: list[Source] = Field(min_length=1, max_length=8)
     art: Art | None = None
+    takeaway: Explanation | None = None
+    evidence: StoryEvidence | None = None
+    editorial_score: float | None = Field(default=None, ge=0, le=100)
 
 
 class Catalog(BaseModel):

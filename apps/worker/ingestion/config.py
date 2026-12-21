@@ -7,6 +7,7 @@ from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 from pydantic import BaseModel, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from agents.intelligence.schemas import SourceRole
 from apps.api.nxt_api.models import Category, StoryKind
 
 SOURCE_ID = r"^[a-z0-9][a-z0-9-]{0,62}$"
@@ -98,6 +99,7 @@ class IngestionSource(BaseModel):
     category: Category = "Technology"
     kind: StoryKind = "Story"
     primary: bool = False
+    evidence_role: SourceRole | None = None
     priority: int = Field(default=50, ge=0, le=100)
     enabled: bool = False
     interval_seconds: int = Field(default=900, ge=60, le=604800)

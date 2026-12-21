@@ -32,6 +32,41 @@ const sectionIcons = {
   limits: TriangleAlert,
 };
 
+function ClaimEvidence({ story, field }: { story: Story; field: string }) {
+  const ids = story.evidence?.fields[field] ?? [];
+  const claims = story.evidence?.claims.filter((claim) => ids.includes(claim.id)) ?? [];
+  if (!claims.length) return null;
+  return (
+    <details className="claim-evidence">
+      <summary>Claim evidence</summary>
+      <ul>
+        {claims.map((claim) => (
+          <li key={claim.id}>
+            {claim.text}
+            {claim.measurement === "vendor_reported" && <small>Vendor-reported result</small>}
+            {claim.measurement === "independently_measured" && (
+              <small>Independently measured result</small>
+            )}
+            <ul>
+              {story.sources.flatMap((source, index) =>
+                claim.source_urls.includes(source.url)
+                  ? [
+                      <li key={source.url}>
+                        <a className="text-link" href={`#story-source-${index + 1}`}>
+                          {source.publisher}
+                        </a>
+                      </li>,
+                    ]
+                  : [],
+              )}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function ShareStory({ story }: { story: Story }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const link = useRef<HTMLInputElement>(null);
@@ -123,6 +158,7 @@ export function ArticleView({
           </div>
           <h1>{story.title}</h1>
           <p>{story.dek}</p>
+          <ClaimEvidence story={story} field="dek" />
           <div className="article-meta">
             <time dateTime={story.published_at}>
               {formatDate(story.published_at, reader.locale)}
@@ -176,6 +212,7 @@ export function ArticleView({
               {label}
             </a>
           ))}
+          {story.takeaway && <a href="#takeaway">Key takeaway</a>}
           <a href="#sources">Original sources</a>
         </nav>
         <div className="article-sections">
@@ -188,14 +225,26 @@ export function ArticleView({
                 </div>
                 <h2>{label}</h2>
                 <p>{story.sections[key][reader.mode]}</p>
+                <ClaimEvidence story={story} field={`${reader.mode}.${key}`} />
               </section>
             );
           })}
+          {story.takeaway && (
+            <section className="explanation" id="takeaway">
+              <div className="step-icon">
+                <Lightbulb size={22} aria-hidden="true" />
+              </div>
+              <h2>Key takeaway</h2>
+              <p>{story.takeaway[reader.mode]}</p>
+              <ClaimEvidence story={story} field={`${reader.mode}.takeaway`} />
+            </section>
+          )}
           <section id="sources" className="sources">
             <h2>Original sources</h2>
-            {story.sources.map((source) => (
+            {story.sources.map((source, index) => (
               <a
                 key={source.url}
+                id={`story-source-${index + 1}`}
                 href={source.url}
                 target="_blank"
                 rel="noreferrer"

@@ -2,13 +2,17 @@ import argparse
 import asyncio
 import json
 import logging
+from contextlib import asynccontextmanager
+from uuid import UUID
 
 import httpx
 from psycopg import Error as DatabaseError
 from psycopg_pool import PoolTimeout
 
-from agents.editorial.ingest import editorial_graph
-from apps.api.nxt_api.providers import get_provider
+from agents.intelligence.config import IntelligenceSettings
+from agents.intelligence.model import build_models
+from agents.intelligence.research import Research
+from agents.intelligence.schemas import ReviewDecision
 from apps.api.nxt_api.repository import PostgresRepository, load_demo, select
 from apps.api.nxt_api.settings import Settings
 
@@ -17,6 +21,8 @@ from .ingestion.embedding import CompatibleEmbedder
 from .ingestion.http import PublisherHTTP
 from .ingestion.service import IngestionWorker
 from .ingestion.storage import IngestionStore
+from .intelligence_runner import IntelligenceRunner
+from .intelligence_store import IntelligenceStore, WorkflowBusy, postgres_checkpoints
 
 logger = logging.getLogger("nxt.worker")
 
@@ -46,6 +52,13 @@ async def run(args: argparse.Namespace, settings: Settings) -> int:
             published = await database.publish(args.slug)
             logger.info("%s: %s", "Published" if published else "No pending draft", args.slug)
             return 0 if published else 1
+        if args.command == "workflow-show":
+            record = await IntelligenceStore(database.pool).get(args.run_id)
+            if record is None:
+                logger.error("Workflow run not found")
+                return 1
+            print(json.dumps(record, ensure_ascii=False, indent=2, default=str))
+            return 0
         if settings.feeds:
             logger.error("Move legacy NXT_FEEDS into NXT_SOURCES with a recorded source permission")
             return 2
@@ -66,42 +79,93 @@ async def execute_ingestion(
         logger.info("Queued replay as ingestion run %s", run_id)
         return 0
 
-    if args.source and not any(
-        source.id == args.source and source.enabled for source in config.sources
+    selected_source = getattr(args, "source", None)
+    if selected_source and not any(
+        source.id == selected_source and source.enabled for source in config.sources
     ):
         logger.error("The selected source is missing or disabled")
         return 2
 
-    provider = get_provider(settings)
-    graph = editorial_graph(provider) if provider else None
     async with httpx.AsyncClient(timeout=15, trust_env=False) as client:
         http = PublisherHTTP(client, config.user_agent, store.reserve_request, store.cooldown)
         embedder = CompatibleEmbedder(config, client) if config.embedding_model else None
-        worker = IngestionWorker(store, config.sources, http, embedder=embedder, draft_graph=graph)
-        while True:
-            try:
-                due_only = args.command == "schedule" or not args.once
-                runs = await store.schedule(source_id=args.source, due_only=due_only)
-                processed = await worker.drain(args.source)
-                if runs or processed or args.once:
-                    logger.info(
-                        "Ingestion tick: %d runs queued, %d jobs processed", len(runs), processed
+        async with open_workflow(settings, config, store, client, http) as workflow:
+            if args.command in {"workflow-run", "workflow-decide"}:
+                return await workflow_command(args, workflow)
+            worker = IngestionWorker(
+                store, config.sources, http, embedder=embedder, workflow=workflow
+            )
+            return await ingestion_ticks(args, store, worker, config.ingest_tick_seconds)
+
+
+@asynccontextmanager
+async def open_workflow(settings, ingestion, store, client, http):
+    if settings.llm_provider != "openai-compatible":
+        yield None
+        return
+    config = IntelligenceSettings()
+    models = build_models(settings, config, client)
+    assert models is not None and settings.database_url is not None
+    async with postgres_checkpoints(settings.database_url.get_secret_value()) as checkpoints:
+        yield IntelligenceRunner(
+            IntelligenceStore(store.pool),
+            config,
+            Research(config, ingestion.sources, http),
+            models,
+            checkpoints,
+        )
+
+
+async def workflow_command(args, workflow: IntelligenceRunner | None) -> int:
+    if workflow is None:
+        logger.error("Configure an editorial model provider to run the intelligence workflow")
+        return 2
+    try:
+        if args.command == "workflow-run":
+            run_id = await workflow.process(args.cluster_id)
+            if run_id is None:
+                logger.error("This cluster is unavailable for editorial processing")
+                return 1
+            logger.info("Workflow run %s", run_id)
+        else:
+            await workflow.decide(args.run_id, ReviewDecision(action=args.action))
+            logger.info("Recorded editorial decision for workflow run %s", args.run_id)
+    except ValueError as error:
+        logger.error("%s", error)
+        return 1
+    except (WorkflowBusy, TimeoutError, DatabaseError, PoolTimeout):
+        logger.error("The workflow is busy or temporarily unavailable")
+        return 1
+    return 0
+
+
+async def ingestion_ticks(
+    args, store: IngestionStore, worker: IngestionWorker, tick_seconds: int
+) -> int:
+    while True:
+        try:
+            due_only = args.command == "schedule" or not args.once
+            runs = await store.schedule(source_id=args.source, due_only=due_only)
+            processed = await worker.drain(args.source)
+            if runs or processed or args.once:
+                logger.info(
+                    "Ingestion tick: %d runs queued, %d jobs processed", len(runs), processed
+                )
+            if args.once:
+                async with store.pool.connection() as conn:
+                    states = await select(
+                        conn,
+                        "select id, status from nxt.ingestion_runs where id = any(%s)",
+                        (runs,),
                     )
-                if args.once:
-                    async with store.pool.connection() as conn:
-                        states = await select(
-                            conn,
-                            "select id, status from nxt.ingestion_runs where id = any(%s)",
-                            (runs,),
-                        )
-                    for state in states:
-                        logger.info("Run %s: %s", state["id"], state["status"])
-                    return int(any(state["status"] in {"failed", "partial"} for state in states))
-            except (DatabaseError, PoolTimeout):
-                logger.warning("Ingestion could not reach the database or the migration is missing")
-                if args.once:
-                    return 1
-            await asyncio.sleep(config.ingest_tick_seconds)
+                for state in states:
+                    logger.info("Run %s: %s", state["id"], state["status"])
+                return int(any(state["status"] in {"failed", "partial"} for state in states))
+        except (DatabaseError, PoolTimeout):
+            logger.warning("Ingestion could not reach the database or the migration is missing")
+            if args.once:
+                return 1
+        await asyncio.sleep(tick_seconds)
 
 
 def main() -> None:
@@ -123,6 +187,17 @@ def main() -> None:
         "slug", nargs="?"
     )
     commands.add_parser("publish", help="Publish one reviewed draft").add_argument("slug")
+    commands.add_parser("workflow-run", help="Process or resume an article cluster").add_argument(
+        "cluster_id", type=int
+    )
+    commands.add_parser("workflow-show", help="Inspect a private intelligence run").add_argument(
+        "run_id", type=UUID
+    )
+    decision = commands.add_parser(
+        "workflow-decide", help="Resolve an interrupted intelligence run"
+    )
+    decision.add_argument("run_id", type=UUID)
+    decision.add_argument("action", choices=("withhold", "use_verified"))
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:

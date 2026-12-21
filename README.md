@@ -51,6 +51,8 @@ uv run --locked python -m apps.worker.nxt_worker publish <slug>
 
 Open **Settings → Ingestion dashboard** with an operator token to check source health, collected articles, duplicates, recent runs, and dead-letter jobs. A configured embeddings provider enables semantic matching on authorized evidence. The reader serves the reviewed catalog independently of the ingestion worker.
 
+Open **Settings → Intelligence workflow** with the same token to inspect graph stages, evidence, claim verification, ranking, and model usage. Use the local workflow commands to resume a review or withhold a story. Verified drafts still require editorial publication. [Intelligence workflow and configuration](docs/INTELLIGENCE.md)
+
 ## Verify changes
 
 ```sh

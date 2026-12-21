@@ -1,23 +1,14 @@
 import asyncio
-import os
-from pathlib import Path
 from uuid import uuid4
 
 import psycopg
-import pytest
 
 from apps.api.nxt_api.repository import PostgresRepository, load_demo
 
 
-def test_migration_draft_publication_and_vector_retrieval():
-    dsn = os.environ.get("NXT_TEST_DATABASE_URL")
-    if not dsn:
-        pytest.skip("Set NXT_TEST_DATABASE_URL for a disposable pgvector database")
+def test_migration_draft_publication_and_vector_retrieval(migrated_database):
+    dsn = migrated_database
     with psycopg.connect(dsn, connect_timeout=5) as connection:
-        present = connection.execute("select to_regclass('nxt.stories')").fetchone()[0]
-        if not present:
-            migration = next(Path("database/migrations").glob("*_story_catalog.sql"))
-            connection.execute(migration.read_text(encoding="utf-8"))
         assert connection.execute(
             "select to_regclass('nxt.stories_published_embedding')"
         ).fetchone()[0]

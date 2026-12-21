@@ -6,9 +6,8 @@ from datetime import UTC, datetime
 from psycopg import Error as DatabaseError
 from psycopg_pool import PoolTimeout
 
-from agents.discovery.feeds import Evidence
-from apps.api.nxt_api.models import Source
-from apps.api.nxt_api.providers import ProviderError
+from apps.worker.intelligence_runner import IntelligenceRunner
+from apps.worker.intelligence_store import WorkflowBusy
 
 from .config import IngestionSource
 from .connectors import poll_source
@@ -29,13 +28,13 @@ class IngestionWorker:
         http: PublisherHTTP,
         *,
         embedder: Embedder | None = None,
-        draft_graph=None,
+        workflow: IntelligenceRunner | None = None,
     ):
         self.store = store
         self.sources = {source.id: source for source in sources}
         self.http = http
         self.embedder = embedder
-        self.draft_graph = draft_graph
+        self.workflow = workflow
 
     async def drain(self, source_id: str | None = None) -> int:
         processed = 0
@@ -68,14 +67,18 @@ class IngestionWorker:
             elif job.kind == "article":
                 await self._process(job, source)
             else:
-                await self._draft(job)
+                await self._intelligence(job)
         except IngestFailure as error:
             await self.store.fail(job, error)
             logger.warning("Source %s, job %d: %s", job.source_id, job.id, error.code)
-        except ProviderError:
+        except (WorkflowBusy, TimeoutError):
             await self.store.fail(
                 job,
-                IngestFailure("editorial_provider", "The editorial provider failed", retry=True),
+                IngestFailure(
+                    "intelligence_retry",
+                    "The workflow is busy or exceeded its time budget",
+                    retry=True,
+                ),
             )
         except ValueError:
             await self.store.fail(
@@ -141,38 +144,16 @@ class IngestionWorker:
         if enrich and self.embedder and article.model_allowed:
             vector = await self.embedder.embed(f"{article.title}\n{article.excerpt}")
         await self.store.finish_article(
-            job, source, article, vector, draft_enabled=self.draft_graph is not None
+            job, source, article, vector, workflow_enabled=self.workflow is not None
         )
 
-    async def _draft(self, job: Job) -> None:
+    async def _intelligence(self, job: Job) -> None:
         cluster_id = job.payload.get("cluster_id")
         if type(cluster_id) is not int or cluster_id <= 0:
             raise ValueError("Invalid draft cluster")
-        if self.draft_graph is None:
+        if self.workflow is None:
             raise IngestFailure(
                 "editorial_disabled", "A configured editorial provider is required to draft"
             )
-        row = await self.store.draft_input(cluster_id)
-        if not row:
-            await self.store.finish_draft(job, None, None, "")
-            return
-        evidence = Evidence(
-            slug=f"event-{cluster_id}",
-            category=row["category"],
-            kind=row["kind"],
-            source=Source(
-                title=row["title"],
-                publisher=row["publisher"],
-                author=row["author"],
-                url=row["canonical_url"],
-            ),
-            date=row["published_at"].date(),
-            excerpt=row["excerpt"],
-            is_primary=row["is_primary"],
-        )
-        result = await self.draft_graph.ainvoke({"candidate": evidence})
-        story = result.get("story")
-        if story:
-            evidence_links = await self.store.citations(cluster_id, evidence.source.url)
-            story = story.model_copy(update={"sources": [evidence.source, *evidence_links]})
-        await self.store.finish_draft(job, story, row["id"], evidence.excerpt)
+        await self.workflow.process(cluster_id)
+        await self.store.finish_workflow(job)

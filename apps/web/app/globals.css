@@ -2135,3 +2135,23 @@ progress::-moz-progress-bar {
     scroll-behavior: auto !important;
   }
 }
+.claim-evidence {
+  margin-block: 0.7rem;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.claim-evidence summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.claim-evidence ul {
+  margin-block: 0.4rem;
+  padding-inline-start: 1.2rem;
+}
+
+.claim-evidence small {
+  display: block;
+  color: var(--muted);
+}

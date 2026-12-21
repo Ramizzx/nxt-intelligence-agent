@@ -146,6 +146,29 @@ async def load_overview(pool: AsyncConnectionPool) -> IngestionOverview:
     )
 
 
+def require_operator(
+    settings: Settings,
+    pool: AsyncConnectionPool | None,
+    credentials: HTTPAuthorizationCredentials | None,
+    response: Response,
+) -> AsyncConnectionPool:
+    if pool is None or settings.ingest_admin_token is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Operator access is not configured",
+            headers={"Cache-Control": "no-store"},
+        )
+    expected = settings.ingest_admin_token.get_secret_value().encode()
+    if credentials is None or not compare_digest(credentials.credentials.encode(), expected):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid operator credentials",
+            headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"},
+        )
+    response.headers["Cache-Control"] = "no-store"
+    return pool
+
+
 def ingestion_admin_router(settings: Settings, pool: AsyncConnectionPool | None) -> APIRouter:
     router = APIRouter(prefix="/v1/admin", tags=["Ingestion administration"])
 
@@ -156,18 +179,6 @@ def ingestion_admin_router(settings: Settings, pool: AsyncConnectionPool | None)
         response: Response,
         credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     ) -> IngestionOverview:
-        if pool is None or settings.ingest_admin_token is None:
-            raise HTTPException(
-                status_code=404, detail="Ingestion administration is not configured"
-            )
-        expected = settings.ingest_admin_token.get_secret_value().encode()
-        if credentials is None or not compare_digest(credentials.credentials.encode(), expected):
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid operator credentials",
-                headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"},
-            )
-        response.headers["Cache-Control"] = "no-store"
-        return await load_overview(pool)
+        return await load_overview(require_operator(settings, pool, credentials, response))
 
     return router

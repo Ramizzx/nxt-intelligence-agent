@@ -293,6 +293,11 @@ export function SettingsView() {
           Ingestion dashboard <ArrowRight size={15} aria-hidden="true" />
         </Link>
       </p>
+      <p className="result-count">
+        <Link className="text-link" href="/admin/intelligence">
+          Intelligence workflow <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </p>
     </>
   );
 }

@@ -93,7 +93,16 @@ class PostgresRepository:
             rows = await cursor.fetchall()
         stories = [Story.model_validate(payload) for payload, _ in rows]
         now = datetime.now(UTC)
-        primary = sorted(stories, key=lambda story: story.category not in ("AI", "Technology"))
+        primary = sorted(
+            stories,
+            key=lambda story: (
+                (now.date() - story.published_at).days >= 7,
+                -(story.editorial_score or 0),
+                story.category not in ("AI", "Technology"),
+                -story.published_at.toordinal(),
+                story.slug,
+            ),
+        )
         feature = primary[0].slug if primary else None
         return Catalog(
             mode="live",
@@ -157,8 +166,31 @@ class PostgresRepository:
         async with self.pool.connection() as conn:
             cursor = await conn.execute(
                 """
-                update nxt.stories set status = 'published', released_at = now()
-                where slug = %s and status = 'draft'
+                update nxt.stories st set status = 'published', released_at = now()
+                where st.slug = %s and st.status = 'draft' and (
+                  st.intelligence_run_id is null or exists (
+                    select 1 from nxt.intelligence_runs r
+                    where r.id = st.intelligence_run_id and r.status = 'ready' and r.expires_at > now()
+                      and not exists (
+                        select 1 from nxt.intelligence_runs newer where newer.cluster_id = r.cluster_id
+                          and (newer.created_at, newer.id) > (r.created_at, r.id)
+                      )
+                      and not exists (
+                        select 1 from nxt.articles a where a.cluster_id = r.cluster_id
+                          and a.model_allowed and a.duplicate_of is null and a.created_at > r.created_at
+                      )
+                      and not exists (
+                        select 1 from jsonb_array_elements(r.snapshot -> 'ledger') as item
+                        where item ->> 'status' = 'retrieved' and not exists (
+                          select 1 from nxt.ingestion_sources s where s.id = item ->> 'source_id'
+                            and s.enabled and s.is_primary = (item ->> 'primary')::boolean
+                            and s.permission ->> 'allow_model_processing' = 'true'
+                            and s.permission ->> 'content' in ('excerpt', 'article_excerpt')
+                            and (s.permission ->> 'max_excerpt_chars')::int >= length(item ->> 'excerpt')
+                        )
+                      )
+                  )
+                )
                 """,
                 (slug,),
             )

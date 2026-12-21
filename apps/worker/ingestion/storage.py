@@ -2,13 +2,11 @@ import re
 from datetime import timedelta
 from hashlib import sha256
 
-from apps.api.nxt_api.models import Source, Story
-from apps.api.nxt_api.repository import insert_draft, select
+from apps.api.nxt_api.repository import select
 
 from .config import IngestionSource
 from .connectors import PollResult
 from .embedding import Embedding
-from .http import IngestFailure
 from .metadata import Article
 from .queue import Job, JobQueue
 
@@ -91,7 +89,7 @@ class IngestionStore(JobQueue):
         article: Article,
         embedding: Embedding | None,
         *,
-        draft_enabled: bool,
+        workflow_enabled: bool,
     ):
         vector = embedding.vector() if embedding else None
         async with self.finishing(job) as conn:
@@ -190,7 +188,7 @@ class IngestionStore(JobQueue):
                 """,
                 (int(not duplicate), int(duplicate), job.run_id),
             )
-            if draft_enabled and await self._draft_ready(conn, cluster_id):
+            if workflow_enabled and await self._workflow_candidate(conn, cluster_id):
                 await self.add_job(
                     conn, job.run_id, "draft", str(cluster_id), {"cluster_id": cluster_id}
                 )
@@ -253,63 +251,24 @@ class IngestionStore(JobQueue):
         )
 
     @staticmethod
-    async def _draft_ready(conn, cluster_id: int) -> list[dict]:
-        return await select(
+    async def _workflow_candidate(conn, cluster_id: int) -> bool:
+        rows = await select(
             conn,
             """
-            select a.*, s.is_primary from nxt.story_clusters c
+            select c.id from nxt.story_clusters c
               join nxt.articles a on a.id = c.lead_article_id
               join nxt.ingestion_sources s on s.id = a.source_id
-            where c.id = %s and s.enabled and a.model_allowed and length(a.excerpt) >= 40
-              and s.permission ->> 'allow_model_processing' = 'true'
-              and s.permission ->> 'content' <> 'metadata'
-              and (s.is_primary or not (a.category in ('AI', 'Technology') and a.kind in ('Model', 'Tool')))
-              and not exists (select 1 from nxt.stories
-                              where slug = 'event-' || c.id::text or canonical_url = a.canonical_url)
+            where c.id = %s and s.enabled and not exists (
+              select 1 from nxt.stories
+              where (slug = 'event-' || c.id::text or canonical_url = a.canonical_url)
+                and (status = 'published' or intelligence_run_id is null)
+            )
             """,
             (cluster_id,),
         )
+        return bool(rows)
 
-    async def draft_input(self, cluster_id: int):
-        async with self.pool.connection() as conn:
-            rows = await self._draft_ready(conn, cluster_id)
-            return rows[0] if rows else None
-
-    async def citations(self, cluster_id: int, lead_url: str) -> list[Source]:
-        async with self.pool.connection() as conn:
-            rows = await select(
-                conn,
-                """
-                select title, publisher, author, url from (
-                  select distinct on (c.url) c.title, c.publisher, c.author, c.url, s.is_primary, s.priority, c.published_at
-                  from nxt.ingestion_citations c join nxt.articles a on a.id = c.article_id
-                    join nxt.ingestion_sources s on s.id = c.source_id
-                  where a.cluster_id = %s and c.url <> %s and s.enabled
-                  order by c.url, s.is_primary desc, s.priority desc, c.published_at, c.source_id
-                ) as attributed order by is_primary desc, priority desc, published_at, url limit 7
-                """,
-                (cluster_id, lead_url),
-            )
-            return [Source.model_validate(row) for row in rows]
-
-    async def finish_draft(
-        self, job: Job, story: Story | None, article_id: int | None, excerpt: str
-    ):
+    async def finish_workflow(self, job: Job):
         async with self.finishing(job) as conn:
-            if conn is None:
-                return
-            if story is not None:
-                # A newly discovered primary report takes precedence over an in-flight draft.
-                inputs = await self._draft_ready(conn, job.payload["cluster_id"])
-                if inputs and inputs[0]["id"] != article_id:
-                    await self._record_failure(
-                        conn,
-                        job,
-                        IngestFailure(
-                            "lead_changed", "The leading source changed during drafting", retry=True
-                        ),
-                    )
-                    return
-                if inputs:
-                    await insert_draft(conn, story, excerpt)
-            await self.success(conn, job)
+            if conn is not None:
+                await self.success(conn, job)

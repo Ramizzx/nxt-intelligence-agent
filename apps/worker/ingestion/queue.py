@@ -45,13 +45,13 @@ class JobQueue:
                     """
                     insert into nxt.ingestion_sources as old
                       (id, connector, publisher, enabled, is_primary, priority, interval_seconds,
-                       endpoint, permission)
-                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                       endpoint, permission, evidence_role)
+                    values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     on conflict (id) do update set connector = excluded.connector,
                       publisher = excluded.publisher, enabled = excluded.enabled,
                       is_primary = excluded.is_primary, priority = excluded.priority,
                       interval_seconds = excluded.interval_seconds, endpoint = excluded.endpoint,
-                      permission = excluded.permission,
+                      permission = excluded.permission, evidence_role = excluded.evidence_role,
                       etag = case when old.endpoint = excluded.endpoint then old.etag end,
                       last_modified = case when old.endpoint = excluded.endpoint then old.last_modified end,
                       next_run_at = case when old.enabled and old.endpoint = excluded.endpoint
@@ -69,6 +69,7 @@ class JobQueue:
                         Jsonb(source.permission.model_dump(mode="json"))
                         if source.permission
                         else None,
+                        source.evidence_role,
                     ),
                 )
             await conn.execute(
