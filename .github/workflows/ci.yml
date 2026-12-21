@@ -1,0 +1,71 @@
+name: Verify NXT
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:1.0.0-pg17
+        env:
+          POSTGRES_DB: nxt_test
+          POSTGRES_USER: nxt_test
+          POSTGRES_PASSWORD: nxt-ci-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -h 127.0.0.1 -U nxt_test -d nxt_test"
+          --health-interval=3s --health-timeout=5s --health-retries=15
+    env:
+      NXT_TEST_DATABASE_URL: postgresql://nxt_test:nxt-ci-test@127.0.0.1:5432/nxt_test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked pytest
+      - run: uv run --locked python -m apps.worker.nxt_worker ingest --once
+      - run: docker compose config --quiet
+
+  web:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked
+      - name: Run the reader against FastAPI
+        env:
+          NXT_PLAYWRIGHT_API_URL: http://127.0.0.1:8000
+        run: |
+          uv run --locked python -m apps.api.nxt_api > /tmp/nxt-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
+          pnpm test:e2e
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/

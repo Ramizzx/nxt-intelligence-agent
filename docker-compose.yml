@@ -1,0 +1,71 @@
+name: nxt
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg17
+    environment:
+      POSTGRES_DB: nxt
+      POSTGRES_USER: nxt
+      POSTGRES_PASSWORD: nxt-local-development
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U nxt -d nxt"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment: &backend-env
+      NXT_MODE: ${NXT_MODE:-demo}
+      NXT_DATABASE_URL: ${NXT_DATABASE_URL:-postgresql://nxt:nxt-local-development@db:5432/nxt}
+      NXT_LLM_PROVIDER: ${NXT_LLM_PROVIDER:-extractive}
+      NXT_LLM_BASE_URL: ${NXT_LLM_BASE_URL:-https://api.openai.com/v1}
+      NXT_LLM_API_KEY: ${NXT_LLM_API_KEY:-}
+      NXT_LLM_MODEL: ${NXT_LLM_MODEL:-}
+      NXT_FEEDS: ${NXT_FEEDS:-[]}
+      NXT_INGEST_INTERVAL_SECONDS: ${NXT_INGEST_INTERVAL_SECONDS:-900}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment: *backend-env
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "-m", "apps.worker.nxt_worker", "ingest"]
+    restart: on-failure:3
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NXT_WEB_SOURCE: api
+      NXT_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+volumes:
+  db-data:

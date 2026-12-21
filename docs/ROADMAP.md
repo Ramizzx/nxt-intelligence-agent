@@ -17,6 +17,14 @@ The first release demonstrates a complete daily reading loop with a dated sample
 - Ask NXT cites the stories that support an answer and abstains when the edition lacks relevant evidence.
 - Ingestion can be retried without duplicating or replacing an approved story. A draft becomes public only after review.
 
+## Implementation sequence
+
+1. **Establish the project.** Pin Node and Python dependencies and commit both lockfiles. Configure ESLint, TypeScript, Prettier, Ruff, and environment validation. Confirm a clean checkout can install and build the web app with no credentials.
+2. **Define the edition contract.** Model the catalog, publication dates, original sources, and five explanation sections for each reading mode. Curate a historical demo and validate it against the Python and TypeScript schemas. Exercise duration selection, pagination, filtering, and story lookup through FastAPI.
+3. **Process evidence.** Discover candidates from configured feeds and deduplicate by canonical URL. Use LangGraph to validate evidence and prepare a structured draft. Store the excerpt alongside the draft for editorial review. Index published stories with pgvector and evaluate grounded answers, contextual follow-ups, and unsupported questions before shipping.
+4. **Build the reading loop.** Start with Today and Story detail. Add discovery, Radar, Ask, Catch Me Up, Library, and Settings. Connect preferences, reading progress, and sources through the normal cards and navigation. Verify empty editions, failed requests, and responsive views alongside the successful path.
+5. **Prepare release checks.** Build the production bundle, run both browser configurations at three viewport sizes, and confirm the database round-trip from draft to searchable publication. Provide local startup and live-feed instructions, a Compose stack, and GitHub Actions workflows.
+
 ## After the first release
 
 1. Add authenticated device sync using Supabase Auth and owner-scoped policies. Test ownership isolation before opening accounts.
