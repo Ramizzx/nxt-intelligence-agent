@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUpRight,
   AudioLines,
   Bookmark,
   Check,
@@ -98,15 +97,17 @@ export function ReadButton({
 export function StoryMedia({
   story,
   size = "card",
+  sizes: responsiveSizes,
 }: {
   story: Story;
   size?: "card" | "thumb" | "hero" | "article";
+  sizes?: string;
 }) {
   const sizes = {
     card: "(max-width: 600px) 100vw, (max-width: 1040px) 48vw, 350px",
     thumb: "100px",
     hero: "(max-width: 700px) 100vw, 700px",
-    article: "(max-width: 800px) 100vw, 850px",
+    article: "(max-width: 720px) 100vw, 500px",
   };
   return (
     <div className={`story-media media-${size}`} data-topic={story.category}>
@@ -115,7 +116,7 @@ export function StoryMedia({
           src={story.art.src}
           alt={size === "thumb" || size === "card" ? "" : story.art.alt}
           fill
-          sizes={sizes[size]}
+          sizes={responsiveSizes ?? sizes[size]}
           preload={size === "hero"}
         />
       ) : (
@@ -125,12 +126,21 @@ export function StoryMedia({
   );
 }
 
-export function StoryTile({ story }: { story: Story }) {
+export function StoryTile({
+  story,
+  compactOnMobile = false,
+}: {
+  story: Story;
+  compactOnMobile?: boolean;
+}) {
   const { locale } = useReader();
   return (
     <article className="story-tile">
       <Link href={`/story/${story.slug}`} className="tile-link">
-        <StoryMedia story={story} />
+        <StoryMedia
+          story={story}
+          sizes={compactOnMobile ? "(max-width: 720px) 76px, 340px" : undefined}
+        />
         <div className="tile-copy">
           <div className="story-kicker">{story.category}</div>
           <h3>{story.title}</h3>
@@ -182,7 +192,8 @@ export function Feature({ story, edition }: { story: Story; edition: string }) {
       <div className="feature-overlay" aria-hidden="true" />
       <div className="feature-content">
         <div className="feature-kicker">
-          <span /> The big story
+          <span className="feature-dot" aria-hidden="true" /> The big story
+          <span className="feature-topic">{story.category}</span>
         </div>
         <h2>{story.title}</h2>
         <p>{story.dek}</p>
@@ -211,9 +222,6 @@ export function RadarPanel({ stories }: { stories: Story[] }) {
           <Orbit size={21} aria-hidden="true" />
         </div>
         <h2 id="radar-panel-heading">AI Radar</h2>
-        <Link aria-label="View all AI Radar stories" className="icon-button" href="/radar">
-          <ArrowUpRight size={19} aria-hidden="true" />
-        </Link>
       </div>
       <p>Models, tools, and research to watch.</p>
       <div className="radar-list">

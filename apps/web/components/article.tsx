@@ -115,24 +115,34 @@ export function ArticleView({
       <Link className="text-link back-link" href="/explore">
         <ArrowLeft size={16} aria-hidden="true" /> Back to Explore
       </Link>
-      <header className="article-header">
-        <div className="metadata">
-          <span className="story-kicker">{story.category}</span>
-          <EditionBadge mode={mode} />
+      <header className={story.art ? "article-header has-art" : "article-header"}>
+        <div className="article-title-block">
+          <div className="metadata">
+            <span className="story-kicker">{story.category}</span>
+            <EditionBadge mode={mode} />
+          </div>
+          <h1>{story.title}</h1>
+          <p>{story.dek}</p>
+          <div className="article-meta">
+            <time dateTime={story.published_at}>
+              {formatDate(story.published_at, reader.locale)}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>
+              <Clock3 size={15} aria-hidden="true" /> {story.minutes} min read
+            </span>
+            <span aria-hidden="true">·</span>
+            <a href="#sources">
+              {story.sources.length} {story.sources.length === 1 ? "source" : "sources"}
+            </a>
+          </div>
         </div>
-        <h1>{story.title}</h1>
-        <p>{story.dek}</p>
-        <div className="article-meta">
-          <time dateTime={story.published_at}>{formatDate(story.published_at, reader.locale)}</time>
-          <span aria-hidden="true">·</span>
-          <span>
-            <Clock3 size={15} aria-hidden="true" /> {story.minutes} min read
-          </span>
-          <span aria-hidden="true">·</span>
-          <a href="#sources">
-            {story.sources.length} {story.sources.length === 1 ? "source" : "sources"}
-          </a>
-        </div>
+        {story.art && (
+          <figure className="article-figure">
+            <StoryMedia story={story} size="article" />
+            <figcaption>{story.art.credit}</figcaption>
+          </figure>
+        )}
         <div className="article-tools">
           <Segments
             label="Reading mode"
@@ -157,13 +167,6 @@ export function ArticleView({
           </div>
         </div>
       </header>
-
-      {story.art && (
-        <figure className="article-figure">
-          <StoryMedia story={story} size="article" />
-          <figcaption>{story.art.credit}</figcaption>
-        </figure>
-      )}
 
       <div className="article-body">
         <nav className="article-toc" aria-label="In this story">

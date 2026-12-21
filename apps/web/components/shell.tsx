@@ -86,64 +86,50 @@ export function AppShell({ children }: { children: ReactNode }) {
     updateReader({ theme: dark ? "light" : "dark" });
   }
 
-  const route = nav.find((item) => item.href === path)?.label ?? "Story";
   return (
     <>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <aside className="sidebar">
-        <div className="brand-block">
-          <Brand />
-          <span>Know what&apos;s next.</span>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand-block">
+            <Brand />
+            <span>Know what&apos;s next.</span>
+          </div>
+          <div className="top-actions">
+            <button
+              type="button"
+              className="search-trigger"
+              aria-label="Search stories"
+              onClick={() => search.current?.showModal()}
+            >
+              <Search size={17} aria-hidden="true" />
+              <span>Search stories</span>
+              <kbd>Ctrl K</kbd>
+            </button>
+            <button
+              type="button"
+              className="icon-button theme-button"
+              aria-label="Toggle color theme"
+              onClick={switchTheme}
+            >
+              <Moon className="light-icon" size={18} aria-hidden="true" />
+              <Sun className="dark-icon" size={18} aria-hidden="true" />
+            </button>
+          </div>
         </div>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {nav.slice(0, 6).map((item) => (
+      </header>
+      <nav className="desktop-nav" aria-label="Main navigation">
+        <div className="desktop-nav-inner">
+          {nav.map((item) => (
             <NavLink item={item} path={path} key={item.href} />
           ))}
-        </nav>
-        <div className="sidebar-footer">
-          <NavLink item={nav[6]} path={path} />
         </div>
-      </aside>
-      <div className="workspace">
-        <header className="topbar">
-          <div className="topbar-inner">
-            <div className="mobile-brand">
-              <Brand />
-            </div>
-            <div className="breadcrumb">
-              <span>NXT.</span>
-              <span aria-hidden="true">/</span>
-              <span>{route}</span>
-            </div>
-            <div className="top-actions">
-              <button
-                type="button"
-                className="search-trigger"
-                aria-label="Search stories"
-                onClick={() => search.current?.showModal()}
-              >
-                <Search size={17} aria-hidden="true" />
-                <span>Search stories</span>
-                <kbd>Ctrl K</kbd>
-              </button>
-              <button
-                type="button"
-                className="icon-button theme-button"
-                aria-label="Toggle color theme"
-                onClick={switchTheme}
-              >
-                <Moon className="light-icon" size={18} aria-hidden="true" />
-                <Sun className="dark-icon" size={18} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </header>
-        <main id="main-content" className="page" tabIndex={-1}>
-          {children}
-        </main>
-      </div>
+      </nav>
+      <main id="main-content" className="page" tabIndex={-1}>
+        {children}
+      </main>
       <nav className="bottom-nav" aria-label="Mobile navigation">
         {nav.slice(0, 4).map((item) => (
           <NavLink item={item} path={path} key={item.href} />

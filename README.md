@@ -18,11 +18,13 @@ Open [Today](http://localhost:3000). The demo includes 11 real, dated sample sto
 | Page                 | Reader experience                                                                                         |
 | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | Today                | One-, five-, or ten-minute briefing, audio, topic filters, and a completion state                         |
-| Explore and AI Radar | Finite search results, categories, and dated model, tool, and research updates                            |
+| Explore and AI Radar | Finite search results, categories, dated releases, and a toggleable benchmark comparison                  |
 | Story                | Five explanation sections in Simple, Professional, and Technical modes, source links, and related stories |
 | Ask NXT              | Questions and follow-ups grounded in edition evidence, with citations or an abstention                    |
 | Catch Me Up          | Interest-ranked archive for the selected time window, with an unread option                               |
 | Library and Settings | Local bookmarks, follows, default complexity, duration, interests, language and voice, and color theme    |
+
+AI Radar compares five models on GPQA Diamond and SWE-bench Verified using the August 7, 2025 GPT-5 launch report. The chart includes a score table and the reported test conditions. [OpenAI’s benchmark report](https://openai.com/index/introducing-gpt-5-for-developers/)
 
 ## Run the full local stack
 

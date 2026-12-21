@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check, Clock3, Newspaper, Telescope } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Clock3, Newspaper } from "lucide-react";
 import { Segments, EmptyState } from "@nxt/ui";
 import type { Catalog, Category } from "@nxt/schemas";
 import { bySlugs, formatDate, getBriefing, type Duration } from "@/lib/reading";
@@ -65,6 +65,11 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
             <CalendarDays size={15} aria-hidden="true" />
             <time dateTime={catalog.date}>{formatDate(catalog.date, reader.locale, true)}</time>
             <EditionBadge mode={catalog.mode} />
+            {catalog.updated_at && updated && (
+              <span className="edition-updated">
+                Updated <time dateTime={catalog.updated_at}>{updated} UTC</time>
+              </span>
+            )}
           </div>
           <h1>{greeting}</h1>
           <p>Your daily briefing on AI, technology, and what comes next.</p>
@@ -109,33 +114,14 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
               />
             </div>
           </div>
-          <Feature story={feature} edition={catalog.date} />
-          <div className="edition-update">
-            {catalog.updated_at && updated && (
-              <span>
-                Edition updated <time dateTime={catalog.updated_at}>{updated} UTC</time>
-              </span>
-            )}
-            <Link className="text-link" href="/catch-up">
-              Missed a few days? <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-          <div aria-live="polite">
-            {finished && (
-              <section className="completion">
-                <div className="completion-icon">
-                  <Check size={24} aria-hidden="true" />
-                </div>
-                <div>
-                  <h2>You&apos;re all caught up. Go enjoy your day.</h2>
-                  <p>You finished this briefing.</p>
-                </div>
-              </section>
-            )}
-          </div>
-          {essentials.length > 0 && (
-            <div className={`today-columns${radar.length === 0 ? " single-column" : ""}`}>
-              <section aria-labelledby="essentials-heading">
+          <div
+            className={
+              essentials.length > 0 ? "editorial-spread" : "editorial-spread single-column"
+            }
+          >
+            <Feature story={feature} edition={catalog.date} />
+            {essentials.length > 0 && (
+              <section className="daily-essentials" aria-labelledby="essentials-heading">
                 <div className="section-heading">
                   <h2 id="essentials-heading">The essentials</h2>
                   <Link className="text-link" href="/explore">
@@ -160,22 +146,48 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
                   )}
                 </div>
               </section>
+            )}
+          </div>
+          <div className="edition-update">
+            <Link className="text-link" href="/catch-up">
+              Missed a few days? <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+          <div aria-live="polite">
+            {finished && (
+              <section className="completion">
+                <div className="completion-icon">
+                  <Check size={24} aria-hidden="true" />
+                </div>
+                <div>
+                  <h2>You&apos;re all caught up. Go enjoy your day.</h2>
+                  <p>You finished this briefing.</p>
+                </div>
+              </section>
+            )}
+          </div>
+          {reader.duration > 1 && (emerging.length > 0 || radar.length > 0) && (
+            <div
+              className={
+                emerging.length && radar.length
+                  ? "today-secondary"
+                  : "today-secondary single-column"
+              }
+            >
+              {emerging.length > 0 && (
+                <section aria-labelledby="emerging-heading">
+                  <div className="section-heading">
+                    <h2 id="emerging-heading">Emerging technology</h2>
+                  </div>
+                  <div className="tile-grid">
+                    {emerging.map((story) => (
+                      <StoryTile key={story.slug} story={story} />
+                    ))}
+                  </div>
+                </section>
+              )}
               {radar.length > 0 && <RadarPanel stories={radar} />}
             </div>
-          )}
-          {emerging.length > 0 && reader.duration > 1 && (
-            <section className="emerging" aria-labelledby="emerging-heading">
-              <div className="section-heading">
-                <h2 id="emerging-heading">
-                  <Telescope size={25} strokeWidth={1.6} aria-hidden="true" /> Emerging technology
-                </h2>
-              </div>
-              <div className="tile-grid">
-                {emerging.map((story) => (
-                  <StoryTile key={story.slug} story={story} />
-                ))}
-              </div>
-            </section>
           )}
         </>
       ) : (

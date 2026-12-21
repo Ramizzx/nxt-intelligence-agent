@@ -7,6 +7,7 @@ import type { Catalog, Category, Story } from "@nxt/schemas";
 import { matchesStory } from "@/lib/reading";
 import { EditionBadge } from "./today";
 import { StoryTile, TopicFilters } from "./stories";
+import { ModelComparison } from "./model-comparison";
 
 const perPage = 6;
 
@@ -78,9 +79,9 @@ export function ExploreView({ catalog, initial }: { catalog: Catalog; initial: s
       </p>
       {results.length > 0 ? (
         <>
-          <div className="tile-grid">
+          <div className="tile-grid explore-results">
             {results.slice(0, limit).map((story) => (
-              <StoryTile key={story.slug} story={story} />
+              <StoryTile key={story.slug} story={story} compactOnMobile />
             ))}
           </div>
           {results.length > limit && (
@@ -124,45 +125,53 @@ export function RadarView({ catalog }: { catalog: Catalog }) {
       <PageHeading title="AI Radar" eyebrow={<EditionBadge mode={catalog.mode} />}>
         Keep up with model releases, new tools, and AI research.
       </PageHeading>
-      <Segments
-        items={radarKinds.map((item) => ({
-          value: item,
-          label: item === "Model" ? "Models" : item === "Tool" ? "Tools" : item,
-        }))}
-        value={kind}
-        onChange={(value) => {
-          setKind(value);
-          setLimit(perPage);
-        }}
-        label="Radar type"
-        className="topic-filters"
-      />
-      <p className="result-count" aria-live="polite">
-        {feed.length} {feed.length === 1 ? "update" : "updates"}
-      </p>
-      {feed.length > 0 ? (
-        <>
-          <div className="tile-grid">
-            {feed.slice(0, limit).map((story) => (
-              <StoryTile key={story.slug} story={story} />
-            ))}
-          </div>
-          {feed.length > limit && (
-            <div className="show-more">
-              <button
-                className="button secondary"
-                onClick={() => setLimit((previous) => previous + perPage)}
-              >
-                Show more updates
-              </button>
-            </div>
-          )}
-        </>
-      ) : (
-        <EmptyState icon={<Radar size={28} />} title="No updates in this view">
-          <p>Choose a different release type.</p>
-        </EmptyState>
+      {catalog.mode === "demo" && catalog.stories.some((story) => story.slug === "gpt-5") && (
+        <ModelComparison />
       )}
+      <section className="radar-feed" aria-labelledby="radar-feed-heading">
+        <div className="section-heading">
+          <h2 id="radar-feed-heading">Release and research feed</h2>
+        </div>
+        <Segments
+          items={radarKinds.map((item) => ({
+            value: item,
+            label: item === "Model" ? "Models" : item === "Tool" ? "Tools" : item,
+          }))}
+          value={kind}
+          onChange={(value) => {
+            setKind(value);
+            setLimit(perPage);
+          }}
+          label="Radar type"
+          className="topic-filters"
+        />
+        <p className="result-count" aria-live="polite">
+          {feed.length} {feed.length === 1 ? "update" : "updates"}
+        </p>
+        {feed.length > 0 ? (
+          <>
+            <div className="tile-grid">
+              {feed.slice(0, limit).map((story) => (
+                <StoryTile key={story.slug} story={story} />
+              ))}
+            </div>
+            {feed.length > limit && (
+              <div className="show-more">
+                <button
+                  className="button secondary"
+                  onClick={() => setLimit((previous) => previous + perPage)}
+                >
+                  Show more updates
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          <EmptyState icon={<Radar size={28} />} title="No updates in this view">
+            <p>Choose a different release type.</p>
+          </EmptyState>
+        )}
+      </section>
     </>
   );
 }

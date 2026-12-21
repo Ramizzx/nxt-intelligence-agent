@@ -148,6 +148,37 @@ test("Ask NXT answers, follows context, abstains, and retries", async ({ page })
   await expect(page.getByRole("heading", { name: "Start with a question" })).toBeVisible();
 });
 
+test("Radar benchmark switches metrics, links the report, and exposes a score table", async ({
+  page,
+}) => {
+  await page.goto("/radar");
+  const comparison = page.getByRole("region", { name: "GPT-5 launch benchmarks" });
+  const science = comparison.getByRole("list", { name: "GPQA Diamond scores" });
+  await expect(science.getByRole("listitem").nth(1)).toContainText("o3 scored 83.3%");
+  await expect(comparison.getByRole("link", { name: "OpenAI’s benchmark report" })).toHaveAttribute(
+    "href",
+    "https://openai.com/index/introducing-gpt-5-for-developers/",
+  );
+
+  const coding = comparison.getByRole("button", { name: "Coding", exact: true });
+  await coding.focus();
+  await page.keyboard.press("Enter");
+  await expect(coding).toHaveAttribute("aria-pressed", "true");
+  await expect(comparison.getByRole("heading", { name: "SWE-bench Verified" })).toBeVisible();
+  await expect(comparison.getByText(/evaluated 477 of the 500 tasks/)).toBeVisible();
+  await comparison.getByText("View scores as a table", { exact: true }).click();
+  const table = comparison.getByRole("table", { name: "SWE-bench Verified scores" });
+  await expect(table.getByRole("row", { name: /GPT-5 mini/ })).toContainText("71.0%");
+  await expect(table.getByRole("row", { name: /GPT-5 nano/ })).toContainText("54.7%");
+  await page.getByRole("button", { name: "Toggle color theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const dark = await new AxeBuilder({ page })
+    .include(".model-comparison")
+    .withTags(["wcag2aa"])
+    .analyze();
+  expect(dark.violations.map(({ id }) => id)).toEqual([]);
+});
+
 test("audio controls and share hand off to browser capabilities", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "speechSynthesis", {
