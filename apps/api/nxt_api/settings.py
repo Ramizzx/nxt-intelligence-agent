@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     feeds: list[Feed] = Field(default_factory=list, max_length=30)
     ingest_admin_token: SecretStr | None = Field(default=None, min_length=32, max_length=256)
+    supabase_url: str | None = None
+    supabase_publishable_key: SecretStr | None = None
+    ask_rerank: bool = False
 
     @field_validator("ingest_admin_token")
     @classmethod
@@ -53,6 +56,13 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def require_live_configuration(self) -> Self:
+        if bool(self.supabase_url) != bool(self.supabase_publishable_key):
+            raise ValueError("Set both NXT_SUPABASE_URL and NXT_SUPABASE_PUBLISHABLE_KEY")
+        if self.supabase_url:
+            https_url(self.supabase_url)
+            url = urlsplit(self.supabase_url)
+            if url.path not in ("", "/") or url.query or url.fragment:
+                raise ValueError("NXT_SUPABASE_URL must be the project origin")
         if self.mode == "live":
             if not self.database_url:
                 raise ValueError("NXT_DATABASE_URL is required in live mode")

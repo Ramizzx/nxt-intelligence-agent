@@ -14,6 +14,8 @@ from agents.intelligence.config import IntelligenceSettings
 from agents.intelligence.model import build_models
 from agents.intelligence.research import Research
 from agents.intelligence.schemas import ReviewDecision
+from agents.verification.relevance import story_text
+from apps.api.nxt_api.models import Story
 from apps.api.nxt_api.radar_models import RadarCatalog
 from apps.api.nxt_api.radar_store import RadarStore
 from apps.api.nxt_api.repository import PostgresRepository, load_demo, select
@@ -21,7 +23,7 @@ from apps.api.nxt_api.settings import Settings
 
 from .ingestion.config import IngestionSettings
 from .ingestion.embedding import CompatibleEmbedder
-from .ingestion.http import PublisherHTTP
+from .ingestion.http import IngestFailure, PublisherHTTP
 from .ingestion.service import IngestionWorker
 from .ingestion.storage import IngestionStore
 from .intelligence_runner import IntelligenceRunner
@@ -52,6 +54,8 @@ async def run(args: argparse.Namespace, settings: Settings) -> int:
         raise RuntimeError("Live mode requires a database")
     database = PostgresRepository(settings.database_url.get_secret_value())
     async with database.pool:
+        if args.command == "ask-index":
+            return await index_ask_stories(database, IngestionSettings(), args.limit)
         if args.command == "radar-publish":
             try:
                 created = await RadarStore(database.pool).publish(manifest)
@@ -91,6 +95,43 @@ async def run(args: argparse.Namespace, settings: Settings) -> int:
         return await execute_ingestion(
             args, settings, IngestionSettings(), IngestionStore(database.pool)
         )
+
+
+async def index_ask_stories(
+    database: PostgresRepository, settings: IngestionSettings, limit: int
+) -> int:
+    if not settings.embedding_model or not 1 <= limit <= 500:
+        logger.error("Configure a semantic embedding model and use a batch size from 1 to 500")
+        return 2
+    async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
+        embedder = CompatibleEmbedder(settings, client)
+        async with database.pool.connection() as conn:
+            rows = await select(
+                conn,
+                """
+                select payload from nxt.stories where status = 'published'
+                  and ask_embedding_space is distinct from %s
+                order by published_at desc, slug limit %s
+            """,
+                (embedder.space, limit),
+            )
+        for row in rows:
+            story = Story.model_validate(row["payload"])
+            try:
+                embedding = await embedder.embed(story_text(story))
+            except IngestFailure as error:
+                logger.warning("Ask indexing paused on %s: %s", story.slug, error.code)
+                return 1
+            async with database.pool.connection() as conn:
+                await conn.execute(
+                    """
+                    update nxt.stories set ask_embedding = %s::extensions.vector, ask_embedding_space = %s
+                    where slug = %s and status = 'published'
+                """,
+                    (embedding.vector(), embedding.space, story.slug),
+                )
+    logger.info("Indexed %d published stories for Ask NXT", len(rows))
+    return 0
 
 
 async def execute_ingestion(
@@ -225,6 +266,9 @@ def main() -> None:
     decision.add_argument("run_id", type=UUID)
     decision.add_argument("action", choices=("withhold", "use_verified"))
     commands.add_parser("radar-candidates", help="List primary ingestion evidence for Radar review")
+    commands.add_parser(
+        "ask-index", help="Embed published stories for Ask semantic retrieval"
+    ).add_argument("--limit", type=int, default=100)
     for name, help_text in [
         ("radar-validate", "Validate an extracted Radar snapshot file"),
         ("radar-publish", "Publish a reviewed live Radar snapshot file"),

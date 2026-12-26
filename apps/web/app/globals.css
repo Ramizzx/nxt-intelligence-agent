@@ -1545,12 +1545,155 @@ progress::-moz-progress-bar {
 }
 
 .ask-page {
-  max-width: 840px;
+  max-width: 1150px;
+}
+.ask-workspace {
+  display: grid;
+  grid-template-columns: minmax(170px, 228px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(12px, 2.5vw, 25px);
+}
+.ask-history {
+  padding: 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  min-width: 0;
+}
+.ask-history-header {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.7rem;
+}
+.ask-history-header h2 {
+  font-size: 1.12rem;
+}
+.ask-history-empty,
+.ask-notice {
+  color: var(--muted);
+  margin: 0.6rem 0;
+  font-size: 0.85rem;
+}
+.ask-thread-list {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 17rem;
+  overflow-y: auto;
+}
+.ask-thread-list button {
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.5rem;
+  font-size: 0.83rem;
+}
+.ask-thread-list button:hover,
+.ask-thread-list button[aria-current="true"] {
+  background: var(--accent-surface);
+  color: var(--accent-ink);
+  border-color: var(--line);
+}
+.ask-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+.ask-sign-in {
+  max-width: 480px;
+}
+.ask-sign-in > p,
+.ask-sign-in form {
+  margin-top: 0.65rem;
+}
+.ask-sign-in form,
+.ask-sign-in label {
+  display: grid;
+  gap: 0.4rem;
+}
+.ask-sign-in form {
+  gap: 0.75rem;
+}
+.ask-sign-in form button {
+  justify-self: start;
+}
+.ask-answer-block {
+  margin: 0.7rem 0;
+}
+.ask-answer-kind {
+  font-size: 0.77rem;
+  font-weight: 650;
+  color: var(--muted);
+  margin-bottom: 0.18rem;
+}
+.ask-references {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-inline-start: 0.3rem;
+  font-size: 0.8rem;
+}
+.ask-references a,
+.ask-source-panel a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+.ask-source-panel {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+  margin-top: 0.7rem;
+}
+.ask-source-panel summary {
+  font-size: 0.82rem;
+  font-weight: 630;
+  cursor: pointer;
+}
+.ask-source-panel summary svg {
+  vertical-align: text-bottom;
+}
+.ask-source-panel li {
+  padding: 0.14rem 0;
+  scroll-margin-top: 1rem;
+}
+.ask-source-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.ask-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+  margin-top: 0.65rem;
+}
+.ask-progress {
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+}
+@media (max-width: 700px) {
+  .ask-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ask-thread-list {
+    max-height: 8rem;
+  }
+  .ask-history-empty {
+    margin-bottom: 0;
+  }
 }
 .ask-panel-heading {
   display: flex;
   align-items: center;
   gap: 11px;
+  flex-wrap: wrap;
   padding-bottom: 13px;
   border-bottom: 1px solid var(--line);
 }
@@ -1559,7 +1702,7 @@ progress::-moz-progress-bar {
   height: 42px;
   flex: none;
 }
-.ask-panel-heading .icon-button {
+.ask-panel-heading > .button {
   margin-left: auto;
 }
 .ask-panel-heading p {

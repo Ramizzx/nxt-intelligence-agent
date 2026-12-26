@@ -27,6 +27,13 @@ services:
       NXT_LLM_BASE_URL: ${NXT_LLM_BASE_URL:-https://api.openai.com/v1}
       NXT_LLM_API_KEY: ${NXT_LLM_API_KEY:-}
       NXT_LLM_MODEL: ${NXT_LLM_MODEL:-}
+      NXT_SUPABASE_URL: ${NXT_SUPABASE_URL:-}
+      NXT_SUPABASE_PUBLISHABLE_KEY: ${NXT_SUPABASE_PUBLISHABLE_KEY:-}
+      NXT_ASK_RERANK: ${NXT_ASK_RERANK:-false}
+      NXT_EMBEDDING_BASE_URL: ${NXT_EMBEDDING_BASE_URL:-https://api.openai.com/v1}
+      NXT_EMBEDDING_MODEL: ${NXT_EMBEDDING_MODEL:-}
+      NXT_EMBEDDING_API_KEY: ${NXT_EMBEDDING_API_KEY:-}
+      NXT_EMBEDDING_SPACE: ${NXT_EMBEDDING_SPACE:-}
       NXT_INGEST_ADMIN_TOKEN: ${NXT_INGEST_ADMIN_TOKEN:-}
     depends_on:
       db:
@@ -72,6 +79,7 @@ services:
     environment:
       NXT_WEB_SOURCE: api
       NXT_API_URL: http://api:8000
+      NXT_ASK_ORIGIN: ${NXT_ASK_ORIGIN:-}
     depends_on:
       api:
         condition: service_healthy

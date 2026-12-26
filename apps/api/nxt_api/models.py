@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -165,6 +166,9 @@ class AskRequest(BaseModel):
     context_slug: str | None = Field(
         default=None, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=100
     )
+    conversation_id: UUID | None = None
+    turn_id: UUID | None = None
+    context_models: list[str] = Field(default_factory=list, max_length=2)
 
     @field_validator("question", mode="before")
     @classmethod
@@ -173,7 +177,17 @@ class AskRequest(BaseModel):
 
 
 class Citation(Source):
-    story_slug: str
+    story_slug: str | None = None
+    model_id: str | None = None
+    story_date: date | None = None
+    source_date: date | None = None
+    origin: str | None = None
+
+
+class AskBlock(BaseModel):
+    kind: Literal["facts", "analysis", "uncertainty"]
+    text: str = Field(min_length=1, max_length=1600)
+    citations: list[int] = Field(default_factory=list, max_length=16)
 
 
 class AskResponse(BaseModel):
@@ -181,6 +195,10 @@ class AskResponse(BaseModel):
     citations: list[Citation]
     matched_story: str | None = None
     status: Literal["answered", "insufficient_evidence"]
+    blocks: list[AskBlock] = Field(default_factory=list, max_length=12)
+    follow_ups: list[str] = Field(default_factory=list, max_length=3)
+    model_ids: list[str] = Field(default_factory=list, max_length=4)
+    conversation_id: UUID | None = None
 
 
 class Health(BaseModel):

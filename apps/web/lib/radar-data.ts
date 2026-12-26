@@ -4,10 +4,10 @@ import rawRadar from "../../../packages/schemas/demo/radar.json";
 import { apiFetch } from "./catalog";
 import { webEnv } from "./env";
 
-const demo = radarCatalogSchema.parse(rawRadar);
+export const demoRadar = radarCatalogSchema.parse(rawRadar);
 
 export const getRadar = cache(async () => {
-  if (webEnv().NXT_WEB_SOURCE === "demo") return demo;
+  if (webEnv().NXT_WEB_SOURCE === "demo") return demoRadar;
   const response = await apiFetch("/v1/radar");
   if (!response.ok) throw new Error("The Radar could not be loaded");
   return radarCatalogSchema.parse(await response.json());
@@ -16,8 +16,8 @@ export const getRadar = cache(async () => {
 export const getRadarProfile = cache(async (id: string) => {
   if (!radarKeySchema.safeParse(id).success) return null;
   if (webEnv().NXT_WEB_SOURCE === "demo") {
-    const entry = demo.entries.find((item) => item.id === id);
-    return entry ? { mode: demo.mode, entry } : null;
+    const entry = demoRadar.entries.find((item) => item.id === id);
+    return entry ? { mode: demoRadar.mode, entry } : null;
   }
   const response = await apiFetch(`/v1/radar/${encodeURIComponent(id)}`);
   if (response.status === 404) return null;

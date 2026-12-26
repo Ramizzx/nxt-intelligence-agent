@@ -1,58 +1,34 @@
-import { askRequestSchema, askResponseSchema } from "@nxt/schemas";
-import { apiFetch, demoCatalog } from "@/lib/catalog";
+import type { NextRequest } from "next/server";
+import { askRequestSchema } from "@nxt/schemas";
+import { askError, browserResponse, proxyAsk, readAskJson, validOrigin } from "@/lib/ask-proxy";
+import { demoCatalog } from "@/lib/catalog";
 import { demoAnswer } from "@/lib/demo-answer";
+import { demoRadar } from "@/lib/radar-data";
 import { webEnv } from "@/lib/env";
 
-async function readBody(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) return null;
-  const decoder = new TextDecoder();
-  let content = "";
-  let bytes = 0;
-  try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) return JSON.parse(content + decoder.decode()) as unknown;
-      bytes += value.byteLength;
-      if (bytes > 4096) {
-        await reader.cancel();
-        return null;
-      }
-      content += decoder.decode(value, { stream: true });
-    }
-  } finally {
-    reader.releaseLock();
-  }
-}
-
-export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await readBody(request);
-  } catch {
-    body = null;
-  }
-  const parsed = askRequestSchema.safeParse(body);
-  if (!parsed.success)
-    return Response.json(
-      { message: "Enter a question between 3 and 500 characters." },
-      { status: 400 },
-    );
-  if (webEnv().NXT_WEB_SOURCE === "demo")
-    return Response.json(demoAnswer(parsed.data, demoCatalog.stories));
-  try {
-    const result = await apiFetch("/v1/ask", {
+export async function POST(request: NextRequest) {
+  if (!validOrigin(request)) return askError(403, "Ask requests must come from NXT.");
+  const parsed = askRequestSchema.safeParse(await readAskJson(request));
+  if (!parsed.success) return askError(400, "Enter a question between 3 and 500 characters.");
+  const stream = request.headers.get("Accept")?.includes("application/x-ndjson");
+  if (webEnv().NXT_WEB_SOURCE === "api")
+    return proxyAsk(request, stream ? "/v1/ask/stream" : "/v1/ask", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(parsed.data),
-      signal: AbortSignal.timeout(35000),
     });
-    if (!result.ok) throw new Error("Ask upstream unavailable");
-    return Response.json(askResponseSchema.parse(await result.json()));
-  } catch {
-    return Response.json(
-      { message: "Ask NXT is temporarily unavailable. Try again shortly." },
-      { status: 503 },
-    );
-  }
+  const reply = demoAnswer(parsed.data, demoCatalog.stories, demoRadar.entries, demoCatalog.date);
+  if (!stream) return browserResponse(JSON.stringify(reply));
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      function push(data: unknown) {
+        controller.enqueue(encoder.encode(JSON.stringify(data) + "\n"));
+      }
+      push({ type: "status", message: "Checking verified sources…" });
+      for (const block of reply.blocks) push({ type: "block", block });
+      push({ type: "done", reply });
+      controller.close();
+    },
+  });
+  return browserResponse(body, 200, "application/x-ndjson");
 }

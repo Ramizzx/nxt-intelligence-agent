@@ -126,12 +126,56 @@ export const askRequestSchema = z.object({
   question: z.string().trim().min(3).max(500),
   mode: z.enum(readingModes).default("simple"),
   context_slug: slugSchema.nullish(),
+  context_models: z.array(slugSchema).max(2).default([]),
+  conversation_id: z.uuid().nullish(),
+  turn_id: z.uuid().nullish(),
+});
+export const askCitationSchema = sourceSchema.extend({
+  story_slug: slugSchema.nullish(),
+  model_id: slugSchema.nullish(),
+  story_date: z.iso.date().nullish(),
+  source_date: z.iso.date().nullish(),
+  origin: z.string().max(80).nullish(),
+});
+export const askBlockSchema = z.object({
+  kind: z.enum(["facts", "analysis", "uncertainty"]),
+  text: z.string().min(1).max(1600),
+  citations: z.array(z.number().int().min(1).max(24)).max(16),
 });
 export const askResponseSchema = z.object({
   answer: z.string().min(1).max(3000),
-  citations: z.array(sourceSchema.extend({ story_slug: slugSchema })),
+  citations: z.array(askCitationSchema).max(24),
   matched_story: slugSchema.nullable(),
   status: z.enum(["answered", "insufficient_evidence"]),
+  blocks: z.array(askBlockSchema).max(12).default([]),
+  follow_ups: z.array(z.string().max(500)).max(3).default([]),
+  model_ids: z.array(slugSchema).max(4).default([]),
+  conversation_id: z.uuid().nullish(),
+});
+export const askEventSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("status"), message: z.string().max(240) }),
+  z.object({ type: z.literal("block"), block: askBlockSchema }),
+  z.object({ type: z.literal("done"), reply: askResponseSchema }),
+  z.object({ type: z.literal("error"), message: z.string().max(240) }),
+]);
+export const askTurnSchema = z.object({
+  id: z.uuid(),
+  question: z.string().min(3).max(500),
+  reply: askResponseSchema,
+});
+const askThreadSummary = z.object({
+  id: z.uuid(),
+  title: z.string().max(100),
+  updated_at: z.iso.datetime({ offset: true }),
+});
+export const askThreadSchema = askThreadSummary.extend({
+  turns: z.array(askTurnSchema).max(24),
+  version: z.number().int(),
+});
+export const askHistorySchema = z.object({
+  mode: z.enum(["demo", "live"]),
+  account: z.uuid().nullish(),
+  conversations: z.array(askThreadSummary).max(30),
 });
 
 export type Category = (typeof categories)[number];
@@ -140,3 +184,6 @@ export type Story = z.infer<typeof storySchema>;
 export type Catalog = z.infer<typeof catalogSchema>;
 export type AskRequest = z.infer<typeof askRequestSchema>;
 export type AskResponse = z.infer<typeof askResponseSchema>;
+export type AskBlock = z.infer<typeof askBlockSchema>;
+export type AskTurn = z.infer<typeof askTurnSchema>;
+export type AskHistory = z.infer<typeof askHistorySchema>;

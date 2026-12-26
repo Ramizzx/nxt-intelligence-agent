@@ -2,20 +2,19 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal, cast
 
+import httpx
 from fastapi import FastAPI, HTTPException, Query
 from psycopg import Error as DatabaseError
 from psycopg_pool import PoolTimeout
 from starlette.responses import JSONResponse
 
-from agents.editorial.answer import answer_graph
 from agents.personalization.rank import briefing
 from agents.visualization.plan import attach_visual
 
+from .ask_api import ask_router
 from .ingestion_admin import ingestion_admin_router
 from .intelligence_admin import intelligence_admin_router
 from .models import (
-    AskRequest,
-    AskResponse,
     Briefing,
     Catalog,
     Category,
@@ -24,14 +23,16 @@ from .models import (
     Story,
     StoryPage,
 )
-from .providers import ProviderError, get_provider
+from .providers import ProviderError
 from .radar_models import Key, RadarCatalog, RadarProfile
 from .radar_store import RadarStore
 from .repository import DemoRepository, PostgresRepository, Repository
 from .settings import Settings
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, ask_transport: httpx.AsyncBaseTransport | None = None
+) -> FastAPI:
     settings = settings or Settings()
     database = (
         PostgresRepository(settings.database_url.get_secret_value())
@@ -40,7 +41,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     repository: Repository = database or DemoRepository()
     radar = RadarStore(database.pool if database else None)
-    graph = answer_graph(repository, get_provider(settings))
+    ask_client = httpx.AsyncClient(
+        timeout=6, follow_redirects=False, trust_env=False, transport=ask_transport
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -49,6 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            await ask_client.aclose()
             if database:
                 await database.pool.close()
 
@@ -61,6 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     api.include_router(ingestion_admin_router(settings, database.pool if database else None))
     api.include_router(intelligence_admin_router(settings, database.pool if database else None))
+    api.include_router(ask_router(settings, repository, database, radar, ask_client))
 
     @api.exception_handler(DatabaseError)
     @api.exception_handler(PoolTimeout)
@@ -137,11 +142,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             minutes=duration,
             stories=briefing(edition, duration, interests or []),
         )
-
-    @api.post("/v1/ask", tags=["Intelligence"], summary="Answer a question with edition citations")
-    async def ask(request: AskRequest) -> AskResponse:
-        result = await graph.ainvoke({"request": request})
-        return result["response"]
 
     return api
 
