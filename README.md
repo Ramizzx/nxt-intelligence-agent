@@ -21,10 +21,12 @@ Open [Today](http://localhost:3000). The demo includes 11 real, dated sample sto
 | Explore and AI Radar | Finite search results, categories, dated releases, and a toggleable benchmark comparison                  |
 | Story                | Five explanation sections in Simple, Professional, and Technical modes, source links, and related stories |
 | Ask NXT              | Questions and follow-ups grounded in edition evidence, with citations or an abstention                    |
-| Catch Me Up          | Interest-ranked archive for the selected time window, with an unread option                               |
+| Catch Me Up          | Personalized archive for the selected time window, with recommendation reasons and an unread option       |
 | Library and Settings | Local bookmarks, follows, default complexity, duration, interests, language and voice, and color theme    |
 
 AI Radar compares five models on GPQA Diamond and SWE-bench Verified using the August 7, 2025 GPT-5 launch report. The chart includes a score table and the reported test conditions. [OpenAI’s benchmark report](https://openai.com/index/introducing-gpt-5-for-developers/)
+
+Today and Catch Me Up use local interests, bookmarks, completed reading, and story feedback. Open **Why this story?** for the signals behind a recommendation, and use **More like this** or **Less like this** at the end of a story to give feedback. **Settings → Reset personalization** clears interests, feedback, and learned signals, so recommendations learn again from new activity. Today learns from completed stories in earlier editions to keep current-edition progress stable.
 
 ## Run the full local stack
 

@@ -6,8 +6,10 @@ import { ArrowRight, Bell, Bookmark, Check, History, Monitor, Moon, Sun } from "
 import { EmptyState, PageHeading, Segments } from "@nxt/ui";
 import { categories, readingModes, type Catalog } from "@nxt/schemas";
 import { bySlugs, formatDate, type Locale } from "@/lib/reading";
+import { catchUpRecommendations } from "@/lib/personalization";
 import { toggleSlug, updateReader, useReader } from "@/lib/reader";
 import { EditionBadge } from "./today";
+import { PersonalizationReset } from "./recommendations";
 import { CategoryMark, StoryRow, StoryTile } from "./stories";
 
 export function LibraryView({ catalog }: { catalog: Catalog }) {
@@ -86,24 +88,12 @@ export function CatchUpView({ catalog }: { catalog: Catalog }) {
   const [days, setDays] = useState<(typeof windows)[number]["value"]>(30);
   const [unread, setUnread] = useState(false);
   const [limit, setLimit] = useState(6);
-  const edition = Date.parse(catalog.date);
-  const seen = new Set(Object.values(reader.read).flat());
-  const matched = catalog.stories
-    .filter((story) => {
-      const age = (edition - Date.parse(story.published_at)) / 86400000;
-      return age >= 0 && age < days && (!unread || !seen.has(story.slug));
-    })
-    .sort(
-      (left, right) =>
-        Number(reader.interests.includes(right.category)) -
-          Number(reader.interests.includes(left.category)) ||
-        right.published_at.localeCompare(left.published_at),
-    );
+  const matched = catchUpRecommendations(catalog, reader, days, unread);
 
   return (
     <>
       <PageHeading title="Catch Me Up" eyebrow={<EditionBadge mode={catalog.mode} />}>
-        See what happened while you were away, starting with the topics you follow.
+        See what happened while you were away, with stories ranked for you.
       </PageHeading>
       <section className="catch-panel" aria-label="Historical briefing controls">
         <div>
@@ -141,8 +131,14 @@ export function CatchUpView({ catalog }: { catalog: Catalog }) {
         {matched.length > 0 ? (
           <>
             <div className="story-list">
-              {matched.slice(0, limit).map((story) => (
-                <StoryRow story={story} edition={catalog.date} expanded key={story.slug} />
+              {matched.slice(0, limit).map(({ story, reasons }) => (
+                <StoryRow
+                  story={story}
+                  reasons={reasons}
+                  edition={catalog.date}
+                  expanded
+                  key={story.slug}
+                />
               ))}
             </div>
             {matched.length > limit && (
@@ -226,6 +222,7 @@ export function SettingsView() {
               ]}
             />
           </div>
+          <PersonalizationReset />
         </section>
         <section className="settings-card">
           <h2>Reading and display</h2>

@@ -24,6 +24,7 @@ import { BookmarkButton, ReadButton, StoryMedia, StoryTile } from "./stories";
 import { EditionBadge } from "./today";
 import { StoryVisual } from "./visuals/story-visual";
 import { SocialCard } from "./visuals/social-card";
+import { StoryFeedback } from "./recommendations";
 
 const sections = Object.entries(sectionLabels) as [keyof typeof sectionLabels, string][];
 const sectionIcons = {
@@ -275,6 +276,7 @@ export function ArticleView({
               <Sparkles size={17} aria-hidden="true" /> Ask about this story
             </Link>
           </div>
+          <StoryFeedback key={story.slug} story={story} />
         </div>
       </div>
       {related.length > 0 && (

@@ -19,6 +19,7 @@ import { Segments } from "@nxt/ui";
 import { categories, type Category, type Story } from "@nxt/schemas";
 import { markStory, toggleSlug, useReader } from "@/lib/reader";
 import { formatDate } from "@/lib/reading";
+import { WhyRecommended } from "./recommendations";
 
 const topicIcons = {
   AI: Cpu,
@@ -63,7 +64,7 @@ export function BookmarkButton({ story, className = "" }: { story: Story; classN
       className={`icon-button bookmark-button ${className}`}
       aria-label={`${saved ? "Remove bookmark for" : "Bookmark"} ${story.title}`}
       aria-pressed={saved}
-      onClick={() => toggleSlug("bookmarks", story.slug)}
+      onClick={() => toggleSlug("bookmarks", story.slug, story)}
     >
       <Bookmark size={18} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
     </button>
@@ -86,7 +87,7 @@ export function ReadButton({
       className={full ? `button ${read ? "secondary" : "primary"}` : "icon-button read-button"}
       aria-label={`${read ? "Mark unread" : "Mark as read"}: ${story.title}`}
       aria-pressed={read}
-      onClick={() => markStory(edition, story.slug, !read)}
+      onClick={() => markStory(edition, story, !read)}
     >
       <Check size={18} aria-hidden="true" />
       {full && (read ? "Read · undo" : "Mark as read")}
@@ -159,24 +160,30 @@ export function StoryTile({
 export function StoryRow({
   story,
   edition,
+  reasons,
   expanded = false,
 }: {
   story: Story;
   edition?: string;
+  reasons?: string[];
   expanded?: boolean;
 }) {
   return (
     <article className="story-row">
-      <Link href={`/story/${story.slug}`} className="story-row-link">
-        <StoryMedia story={story} size="thumb" />
-        <div className="row-copy">
-          <div className="story-kicker">
-            {story.category} <span aria-hidden="true">·</span> <span>{story.minutes} min read</span>
+      <div className="story-row-main">
+        <Link href={`/story/${story.slug}`} className="story-row-link">
+          <StoryMedia story={story} size="thumb" />
+          <div className="row-copy">
+            <div className="story-kicker">
+              {story.category} <span aria-hidden="true">·</span>{" "}
+              <span>{story.minutes} min read</span>
+            </div>
+            <h3>{story.title}</h3>
+            <p>{expanded ? story.sections.what.simple : story.dek}</p>
           </div>
-          <h3>{story.title}</h3>
-          <p>{expanded ? story.sections.what.simple : story.dek}</p>
-        </div>
-      </Link>
+        </Link>
+        {reasons && <WhyRecommended reasons={reasons} />}
+      </div>
       <div className="row-actions">
         {edition && <ReadButton edition={edition} story={story} />}
         <BookmarkButton story={story} />
@@ -185,7 +192,15 @@ export function StoryRow({
   );
 }
 
-export function Feature({ story, edition }: { story: Story; edition: string }) {
+export function Feature({
+  story,
+  edition,
+  reasons,
+}: {
+  story: Story;
+  edition: string;
+  reasons: string[];
+}) {
   return (
     <article className="feature">
       <StoryMedia story={story} size="hero" />
@@ -205,6 +220,7 @@ export function Feature({ story, edition }: { story: Story; edition: string }) {
             <Clock3 size={16} aria-hidden="true" /> {story.minutes} min read
           </span>
         </div>
+        <WhyRecommended reasons={reasons} />
       </div>
       <div className="feature-bookmark">
         <ReadButton story={story} edition={edition} />

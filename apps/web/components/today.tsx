@@ -5,7 +5,8 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, Check, Clock3, Newspaper } from "lucide-react";
 import { Segments, EmptyState } from "@nxt/ui";
 import type { Catalog, Category } from "@nxt/schemas";
-import { bySlugs, formatDate, getBriefing, type Duration } from "@/lib/reading";
+import { bySlugs, formatDate, type Duration } from "@/lib/reading";
+import { todayRecommendations } from "@/lib/personalization";
 import { updateReader, useReader } from "@/lib/reader";
 import { AudioBriefing } from "./audio";
 import { Feature, RadarPanel, StoryRow, StoryTile, TopicFilters } from "./stories";
@@ -31,20 +32,22 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
   );
   const daytime = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
   const greeting = `Good ${daytime}${reader.name.trim() ? `, ${reader.name.trim()}` : ""}.`;
-  const selected = getBriefing(catalog, reader.duration, reader.interests);
+  const selected = todayRecommendations(catalog, reader);
   const [feature, ...essentials] = selected;
-  const completed = selected.filter((story) =>
+  const completed = selected.filter(({ story }) =>
     reader.read[catalog.date]?.includes(story.slug),
   ).length;
   const finished = selected.length > 0 && completed === selected.length;
-  const filtered = essentials.filter((story) => category === "All" || story.category === category);
+  const filtered = essentials.filter(
+    ({ story }) => category === "All" || story.category === category,
+  );
   const emerging = bySlugs(catalog.stories, catalog.emerging);
   const radar = catalog.stories
     .filter((story) => story.category === "AI" && story.kind !== "Story")
     .sort((left, right) => right.published_at.localeCompare(left.published_at));
   const audio = selected
     .map(
-      (story) =>
+      ({ story }) =>
         `${story.title}. ${story.sections.what[reader.mode]} ${reader.duration > 1 ? story.sections.why[reader.mode] : ""}`,
     )
     .join(" ");
@@ -76,7 +79,7 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
         </div>
         {feature && (
           <AudioBriefing
-            key={`${catalog.date}:${reader.duration}:${reader.locale}:${reader.mode}:${selected.map((story) => story.slug).join()}`}
+            key={`${catalog.date}:${reader.duration}:${reader.locale}:${reader.mode}:${selected.map(({ story }) => story.slug).join()}`}
             script={`Your NXT briefing. ${audio}`}
             locale={reader.locale}
           />
@@ -119,7 +122,7 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
               essentials.length > 0 ? "editorial-spread" : "editorial-spread single-column"
             }
           >
-            <Feature story={feature} edition={catalog.date} />
+            <Feature story={feature.story} reasons={feature.reasons} edition={catalog.date} />
             {essentials.length > 0 && (
               <section className="daily-essentials" aria-labelledby="essentials-heading">
                 <div className="section-heading">
@@ -131,10 +134,11 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
                 <TopicFilters value={category} onChange={setCategory} />
                 <div className="story-list">
                   {filtered.length > 0 ? (
-                    filtered.map((story) => (
+                    filtered.map(({ story, reasons }) => (
                       <StoryRow
                         key={story.slug}
                         story={story}
+                        reasons={reasons}
                         edition={catalog.date}
                         expanded={reader.duration === 10}
                       />

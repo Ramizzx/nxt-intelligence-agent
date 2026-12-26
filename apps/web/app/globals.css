@@ -869,6 +869,29 @@ progress::-moz-progress-bar {
   min-width: 0;
   border-radius: 8px;
 }
+.story-row-main {
+  min-width: 0;
+  flex: 1;
+}
+.recommendation-reasons {
+  margin-top: 0.45rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.recommendation-reasons summary {
+  width: fit-content;
+  cursor: pointer;
+  padding-block: 0.2rem;
+  text-underline-offset: 0.16em;
+}
+.recommendation-reasons summary:hover {
+  text-decoration: underline;
+}
+.recommendation-reasons ul {
+  padding-inline-start: 1.1rem;
+  margin-block: 0.22rem 0;
+}
 .row-copy {
   min-width: 0;
 }
@@ -1376,6 +1399,37 @@ progress::-moz-progress-bar {
   gap: 8px;
   margin-top: 15px;
 }
+.story-feedback {
+  border-top: 1px solid var(--line);
+  margin-top: 1.45rem;
+  padding: 1.1rem 0;
+}
+.story-feedback h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.65rem;
+}
+.feedback-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.feedback-actions .button[aria-pressed="true"] {
+  background: var(--accent-surface);
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+.feedback-status {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.feedback-status:not(:empty) {
+  margin: 0.5rem 0 0;
+}
+.personalization-dialog p {
+  font-size: 0.92rem;
+  margin: 0 0 1rem;
+}
 .copy-status {
   margin-top: 8px;
   min-height: 1.2em;
@@ -1820,6 +1874,9 @@ progress::-moz-progress-bar {
   .feature p {
     color: #e0e4db;
     font-size: 0.86rem;
+  }
+  .feature .recommendation-reasons {
+    color: #e0e4db;
   }
   .feature-actions {
     margin-top: 14px;

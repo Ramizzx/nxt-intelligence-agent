@@ -1,11 +1,36 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { categories, readingModes, slugSchema } from "@nxt/schemas";
+import { categories, readingModes, slugSchema, type Story } from "@nxt/schemas";
 import { z } from "zod";
 
 export const storeKey = "nxt-reader-v1";
 const changed = "nxt-reader-changed";
+const reading = z.record(z.string(), z.array(slugSchema));
+const topic = z.object({
+  slug: slugSchema,
+  category: z.enum(categories),
+  tags: z.array(z.string().max(120)).max(12),
+});
+const feedback = z.enum(["more", "less"]);
+const personalizationDefaults = {
+  topics: [],
+  feedback: [],
+  sinceReset: null,
+};
+const personalizationSchema = z
+  .object({
+    topics: z.array(topic).max(500).catch([]),
+    feedback: z
+      .array(z.object({ slug: slugSchema, choice: feedback }))
+      .max(100)
+      .catch([]),
+    sinceReset: z
+      .object({ bookmarks: z.array(slugSchema).max(500), read: reading })
+      .nullable()
+      .catch(null),
+  })
+  .catch(personalizationDefaults);
 const prefsSchema = z.object({
   name: z.string().max(30).catch(""),
   interests: z.array(z.enum(categories)).max(6).catch(["AI", "Technology"]),
@@ -15,10 +40,13 @@ const prefsSchema = z.object({
   duration: z.union([z.literal(1), z.literal(5), z.literal(10)]).catch(5),
   bookmarks: z.array(slugSchema).catch([]),
   followed: z.array(slugSchema).catch([]),
-  read: z.record(z.string(), z.array(slugSchema)).catch({}),
+  read: reading.catch({}),
+  personalization: personalizationSchema,
 });
 
-type Preferences = z.infer<typeof prefsSchema>;
+export type Preferences = z.infer<typeof prefsSchema>;
+export type Feedback = z.infer<typeof feedback>;
+type StoryTopic = z.infer<typeof topic>;
 const defaults = prefsSchema.parse({});
 let lastRaw: string | null = null;
 let lastSnapshot = defaults;
@@ -64,27 +92,88 @@ export function updateReader(
   window.dispatchEvent(new Event(changed));
 }
 
-export function toggleSlug(field: "bookmarks" | "followed", slug: string) {
-  updateReader((reader) => ({
-    [field]: reader[field].includes(slug)
-      ? reader[field].filter((item) => item !== slug)
-      : [slug, ...reader[field]].slice(0, 500),
-  }));
+function rememberTopic(topics: StoryTopic[], story: StoryTopic): StoryTopic[] {
+  const { slug, category, tags } = story;
+  const labels = tags.map((tag) => tag.trim().slice(0, 120)).filter(Boolean);
+  return [{ slug, category, tags: labels }, ...topics.filter((item) => item.slug !== slug)].slice(
+    0,
+    500,
+  );
 }
 
-export function markStory(date: string, slug: string, read: boolean) {
+export function toggleSlug(field: "bookmarks" | "followed", slug: string, story?: Story) {
   updateReader((reader) => {
-    const selected = reader.read[date] ?? [];
-    const next = {
-      ...reader.read,
-      [date]: read ? [...new Set([...selected, slug])] : selected.filter((item) => item !== slug),
-    };
+    const removing = reader[field].includes(slug);
+    const items = removing
+      ? reader[field].filter((item) => item !== slug)
+      : [slug, ...reader[field]].slice(0, 500);
+    if (field === "followed") return { followed: items };
+    const profile = reader.personalization;
     return {
-      read: Object.fromEntries(
-        Object.entries(next)
-          .sort(([left], [right]) => right.localeCompare(left))
-          .slice(0, 30),
-      ),
+      bookmarks: items,
+      personalization: {
+        ...profile,
+        topics: story && !removing ? rememberTopic(profile.topics, story) : profile.topics,
+        sinceReset: profile.sinceReset && {
+          ...profile.sinceReset,
+          bookmarks: items.filter(
+            (item) => item === slug || profile.sinceReset?.bookmarks.includes(item),
+          ),
+        },
+      },
     };
+  });
+}
+
+function changeReading(history: Preferences["read"], date: string, slug: string, read: boolean) {
+  const selected = history[date] ?? [];
+  const next = {
+    ...history,
+    [date]: read ? [...new Set([...selected, slug])] : selected.filter((item) => item !== slug),
+  };
+  return Object.fromEntries(
+    Object.entries(next)
+      .filter(([, items]) => items.length > 0)
+      .sort(([left], [right]) => right.localeCompare(left))
+      .slice(0, 30),
+  );
+}
+
+export function markStory(date: string, story: Story, read: boolean) {
+  updateReader((reader) => {
+    const profile = reader.personalization;
+    return {
+      read: changeReading(reader.read, date, story.slug, read),
+      personalization: {
+        ...profile,
+        topics: read ? rememberTopic(profile.topics, story) : profile.topics,
+        sinceReset: profile.sinceReset && {
+          ...profile.sinceReset,
+          read: changeReading(profile.sinceReset.read, date, story.slug, read),
+        },
+      },
+    };
+  });
+}
+
+export function giveFeedback(story: Story, choice: Feedback) {
+  updateReader(({ personalization }) => {
+    const existing = personalization.feedback.find((item) => item.slug === story.slug);
+    const remaining = personalization.feedback.filter((item) => item.slug !== story.slug);
+    const undo = existing?.choice === choice;
+    return {
+      personalization: {
+        ...personalization,
+        topics: undo ? personalization.topics : rememberTopic(personalization.topics, story),
+        feedback: undo ? remaining : [{ slug: story.slug, choice }, ...remaining].slice(0, 100),
+      },
+    };
+  });
+}
+
+export function resetPersonalization() {
+  updateReader({
+    interests: [],
+    personalization: { topics: [], feedback: [], sinceReset: { bookmarks: [], read: {} } },
   });
 }
