@@ -1,0 +1,38 @@
+.dialog {
+  width: min(680px, calc(100% - 2rem));
+  overflow: auto;
+  max-height: 92dvh;
+}
+
+.preview {
+  margin: 0.75rem 0;
+  padding: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: grid;
+  justify-items: center;
+}
+
+.preview canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 53dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  background: white;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.actions p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

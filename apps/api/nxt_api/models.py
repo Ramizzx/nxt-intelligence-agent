@@ -1,9 +1,20 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .settings import https_url
+from .visual_models import (
+    BenchmarkFact,
+    BenchmarkVisual,
+    ClaimKind,
+    Measurement,
+    MediaVisual,
+    TimelineVisual,
+    VisualSpec,
+    approved_media,
+    ref_groups,
+)
 
 Category = Literal["AI", "Technology", "Science", "Business", "Sports", "Entertainment"]
 ReadingMode = Literal["simple", "professional", "technical"]
@@ -49,12 +60,15 @@ class DraftCopy(BaseModel):
 class StoryClaim(BaseModel):
     id: str = Field(pattern=r"^c[1-9]\d*$")
     text: str = Field(max_length=280)
-    measurement: Literal["none", "vendor_reported", "independently_measured"]
+    measurement: Measurement
     source_urls: list[str] = Field(min_length=1, max_length=8)
+    kind: ClaimKind | None = None
+    benchmark: BenchmarkFact | None = None
+    milestone: date | None = None
 
 
 class StoryEvidence(BaseModel):
-    claims: list[StoryClaim] = Field(max_length=10)
+    claims: list[StoryClaim] = Field(max_length=12)
     fields: dict[str, list[str]]
 
 
@@ -70,6 +84,58 @@ class Story(DraftCopy):
     takeaway: Explanation | None = None
     evidence: StoryEvidence | None = None
     editorial_score: float | None = Field(default=None, ge=0, le=100)
+    visual: VisualSpec | None = None
+
+    @model_validator(mode="after")
+    def visual_evidence(self) -> "Story":
+        if self.visual is None:
+            return self
+        urls = {source.url for source in self.sources}
+        claims = {claim.id: claim for claim in self.evidence.claims} if self.evidence else {}
+        sources = {f"s{index}" for index in range(1, len(self.sources) + 1)}
+        for refs in ref_groups(self.visual):
+            if any(
+                ref not in sources
+                and (ref not in claims or not set(claims[ref].source_urls) <= urls)
+                for ref in refs
+            ):
+                raise ValueError("Visual evidence must resolve to the story's claims or sources")
+        if isinstance(self.visual, BenchmarkVisual):
+            for series in self.visual.series:
+                report_urls = []
+                for point in series.points:
+                    fact = BenchmarkFact(
+                        model=point.label,
+                        metric=series.metric,
+                        unit=series.unit,
+                        value=point.value,
+                        conditions=series.conditions,
+                    )
+                    matching = [
+                        claim
+                        for ref in point.evidence
+                        if (claim := claims.get(ref))
+                        and claim.measurement == series.origin
+                        and claim.benchmark == fact
+                    ]
+                    if not matching:
+                        raise ValueError(
+                            "Every benchmark point requires matching verified measurements"
+                        )
+                    report_urls.append({url for claim in matching for url in claim.source_urls})
+                if not set.intersection(*report_urls):
+                    raise ValueError("A benchmark series must share a comparable source report")
+        if isinstance(self.visual, TimelineVisual):
+            for item in self.visual.milestones:
+                if not any(
+                    ref in claims and claims[ref].milestone == item.date for ref in item.evidence
+                ):
+                    raise ValueError("Every timeline milestone requires a verified date")
+        if isinstance(self.visual, MediaVisual):
+            asset = approved_media().get(self.visual.asset_id)
+            if not asset or asset["url"] not in urls:
+                raise ValueError("Media requires an approved asset and its original source")
+        return self
 
 
 class Catalog(BaseModel):

@@ -1,0 +1,319 @@
+.visual {
+  --visual-accent: var(--accent-ink);
+  --visual-highlight: var(--accent-surface);
+  --chart-bar: #626955;
+  --chart-selected: #313e1c;
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+  border-block: 1px solid var(--rule);
+  padding: 1.1rem 0;
+  scroll-margin-top: 5rem;
+}
+
+:global(html[data-theme="dark"]) .visual {
+  --chart-bar: #9caa83;
+  --chart-selected: #dce6b9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(html:not([data-theme])) .visual {
+    --chart-bar: #9caa83;
+    --chart-selected: #dce6b9;
+  }
+}
+
+.heading,
+.chartControls,
+.chartSource,
+.player {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.heading {
+  justify-content: space-between;
+}
+
+.heading h2,
+.detail h3,
+.figcaption h3 {
+  margin: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.heading p,
+.figcaption p,
+.detail p {
+  margin: 0.35rem 0 0;
+}
+
+.heading .kicker {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.fig,
+.detail,
+.media {
+  min-width: 0;
+  display: grid;
+  margin: 0;
+  gap: 0.75rem;
+}
+
+.stage,
+.comparisonStage,
+.network,
+.chart {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.processGraphic,
+.conceptGraphic,
+.comparisonStage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+  max-width: 720px;
+}
+
+.comparisonStage p {
+  text-align: center;
+  margin: 0 0 0.7rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.steps,
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0 0.65rem 0.65rem;
+}
+
+.steps li {
+  flex: 1 1 135px;
+}
+
+.steps button,
+.timeline button,
+.node {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+  text-align: start;
+  font: inherit;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.steps button[aria-pressed="true"],
+.timeline button[aria-pressed="true"],
+.node[aria-pressed="true"] {
+  background: var(--visual-highlight);
+  color: var(--visual-accent);
+  border-color: var(--visual-accent);
+}
+
+.steps svg,
+.node svg {
+  flex: none;
+}
+
+.player span,
+.captionNote,
+.credit,
+.muted,
+.connections {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+.player button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+
+.captionNote {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+}
+
+.evidence {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.evidence a,
+.credit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.timeline {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  gap: 0.45rem;
+  padding-bottom: 0.7rem;
+}
+
+.timeline li {
+  flex: 1 1 145px;
+}
+
+.timeline button {
+  align-content: start;
+  align-items: start;
+  flex-direction: column;
+  height: 100%;
+}
+
+.timeline time {
+  color: var(--muted);
+}
+
+.network {
+  position: relative;
+  height: 258px;
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  justify-content: center;
+  width: 35%;
+  text-align: center;
+}
+
+.node span {
+  min-width: 0;
+}
+
+.connections {
+  display: grid;
+  margin: 0;
+  padding-left: 1.25rem;
+  gap: 0.35rem;
+}
+
+.connections span {
+  margin-left: 0.5rem;
+}
+
+.media img,
+.media video {
+  height: auto;
+  width: 100%;
+  max-width: 640px;
+  margin: auto;
+}
+
+.credit {
+  margin: 0;
+  text-align: center;
+}
+
+.chart {
+  padding: 0.55rem 0.45rem;
+}
+
+.chartPlaceholder {
+  min-height: 200px;
+}
+
+.chartControls {
+  justify-content: space-between;
+}
+
+.chartControls label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.chartControls select {
+  max-width: 100%;
+}
+
+.chartControls p {
+  margin: 0;
+}
+
+.chartSource {
+  justify-content: space-between;
+}
+
+.values {
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.values summary {
+  cursor: pointer;
+}
+
+.values table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.values th,
+.values td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 550px) {
+  .node {
+    min-height: 46px;
+    gap: 0.3rem;
+    padding-inline: 0.4rem;
+    font-size: 0.81rem;
+  }
+
+  .node svg {
+    display: none;
+  }
+}

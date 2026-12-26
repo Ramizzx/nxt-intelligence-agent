@@ -93,7 +93,13 @@ def test_verification_statuses_use_exact_quotes_dates_and_primary_roles():
         return {"source_id": entry, "quote": text, "relation": relation}
 
     def claim(text, kind, *evidence, signal="stated"):
-        return {"text": text, "kind": kind, "signal": signal, "evidence": evidence}
+        return {
+            "text": text,
+            "kind": kind,
+            "signal": signal,
+            "evidence": evidence,
+            "benchmark": None,
+        }
 
     proposed = ExtractedClaims(
         claims=[
@@ -198,6 +204,7 @@ def test_review_resumes_from_checkpoint_and_keeps_only_verified_claims(fixture_m
                 "text": "The fictional model is rumored to cost $1.",
                 "kind": "pricing",
                 "signal": "rumor",
+                "benchmark": None,
                 "evidence": [],
             }
         ]

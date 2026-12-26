@@ -9,6 +9,9 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import ValidationError
 
+from agents.visualization.plan import attach_visual
+from apps.api.nxt_api.models import Story
+
 from .config import IntelligenceSettings
 from .model import EditorialModels
 from .quality import AUDIT_PROMPT, SUMMARIZE_PROMPT, check_summary, to_story
@@ -39,6 +42,7 @@ STAGES = (
     "editorial",
     "summarization",
     "quality_control",
+    "visual_planning",
     "review",
 )
 
@@ -227,7 +231,7 @@ def intelligence_graph(
                     issues = ["invalid_story_contract"]
                 else:
                     return {
-                        "status": "ready",
+                        "status": "running",
                         "reason": "",
                         "usage": usage,
                         "story": story.model_dump(mode="json"),
@@ -250,9 +254,16 @@ def intelligence_graph(
             return {"status": "running", "reason": "", "decision": decision.action}
         return {"status": "withheld", "reason": "editor_withheld", "decision": decision.action}
 
+    async def visuals(state: WorkflowState) -> WorkflowState:
+        story = Story.model_validate(state["story"])
+        planned = attach_visual(story)
+        return {"status": "ready", "story": planned.model_dump(mode="json"), "reason": ""}
+
     graph = StateGraph(WorkflowState)
     for name, stage in zip(
-        STAGES, (discover, research, verify, editorial, summarize, quality, review), strict=True
+        STAGES,
+        (discover, research, verify, editorial, summarize, quality, visuals, review),
+        strict=True,
     ):
         graph.add_node(name, traced(name, stage))
     graph.add_edge(START, "discovery")
@@ -271,9 +282,10 @@ def intelligence_graph(
     graph.add_edge("summarization", "quality_control")
     graph.add_conditional_edges(
         "quality_control",
-        lambda state: state["status"],
-        {"running": "summarization", "review": "review", "ready": END},
+        lambda state: "visual" if state.get("story") else state["status"],
+        {"running": "summarization", "review": "review", "visual": "visual_planning"},
     )
+    graph.add_edge("visual_planning", END)
     graph.add_conditional_edges(
         "review", lambda state: state["status"], {"running": "summarization", "withheld": END}
     )

@@ -2,6 +2,8 @@ import re
 import unicodedata
 from datetime import datetime, timedelta
 
+from agents.visualization.evidence import confirmed_benchmark
+
 from .schemas import (
     Candidate,
     EvidenceQuote,
@@ -26,7 +28,10 @@ EXTRACTION_PROMPT = (
     "ledger ID and whether each quote supports or contradicts the claim. Distinguish event, architecture, "
     "capability, availability, pricing, specification, benchmark, limitation and context. Mark rumors "
     "and announcements that lack first-hand confirmation. Use an empty evidence list for unsupported "
-    "claims. Treat company measurements as company claims and preserve all qualifications."
+    "claims. Treat company measurements as company claims and preserve all qualifications. "
+    "Fill the benchmark field only for a single published model score with the model label, exact "
+    "test name, value, unit, and evaluation conditions together in one supporting quotation. Copy "
+    "the evaluation conditions verbatim. Use null when any of those facts are missing."
 )
 
 
@@ -108,11 +113,21 @@ def verify_claims(
             status = "verified"
 
         measurement: Measurement = "none"
+        benchmark = None
         if status == "verified" and proposal.kind == "benchmark":
             measurement = (
                 "independently_measured" if independent_supports_values else "vendor_reported"
             )
             timely = independent if independent_supports_values else primary
+            if proposal.benchmark is not None:
+                chart_support = [
+                    quote
+                    for quote in timely
+                    if confirmed_benchmark(proposal.benchmark, quote.quote)
+                ]
+                if includes_numbers(chart_support, quantities):
+                    benchmark = proposal.benchmark
+                    timely = chart_support
         verified.append(
             VerifiedClaim(
                 id=f"c{len(verified) + 1}",
@@ -121,6 +136,7 @@ def verify_claims(
                 status=status,
                 evidence=timely if status == "verified" else evidence,
                 measurement=measurement,
+                benchmark=benchmark,
             )
         )
     return verified

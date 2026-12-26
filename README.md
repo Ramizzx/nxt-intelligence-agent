@@ -53,6 +53,8 @@ Open **Settings → Ingestion dashboard** with an operator token to check source
 
 Open **Settings → Intelligence workflow** with the same token to inspect graph stages, evidence, claim verification, ranking, and model usage. Use the local workflow commands to resume a review or withhold a story. Verified drafts still require editorial publication. [Intelligence workflow and configuration](docs/INTELLIGENCE.md)
 
+Open a story to explore its evidence-linked visual. **Social card** exports a monochrome PNG for LinkedIn or X with three insights and source attribution. [Visual Intelligence Engine](docs/VISUALS.md)
+
 ## Verify changes
 
 ```sh

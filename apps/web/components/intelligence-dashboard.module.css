@@ -55,6 +55,10 @@
   margin: 0.75rem 0;
 }
 
+.stages {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
 .stage {
   position: relative;
   display: grid;
@@ -202,7 +206,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .stage:nth-child(3) .connector {
+  .stage:nth-child(3n) .connector {
     display: none;
   }
 }
@@ -213,7 +217,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .stage:nth-child(3) .connector {
+  .stage:nth-child(3n) .connector {
     display: block;
   }
 

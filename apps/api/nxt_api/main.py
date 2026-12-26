@@ -9,6 +9,7 @@ from starlette.responses import JSONResponse
 
 from agents.editorial.answer import answer_graph
 from agents.personalization.rank import briefing
+from agents.visualization.plan import attach_visual
 
 from .ingestion_admin import ingestion_admin_router
 from .intelligence_admin import intelligence_admin_router
@@ -104,7 +105,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         item = await repository.get(slug)
         if item is None:
             raise HTTPException(404, "Story not found")
-        return item
+        return attach_visual(item)
 
     @api.get(
         "/v1/briefing", tags=["Briefings"], summary="Select a one, five, or ten minute briefing"

@@ -21,7 +21,7 @@ def test_migration_draft_publication_and_vector_retrieval(migrated_database):
             update={"url": f"{canonical.sources[0].url}?test={nonce}"}
         )
         story = canonical.model_copy(
-            update={"slug": f"gpt-oss-{nonce}", "sources": [unique_source]}
+            update={"slug": f"gpt-oss-{nonce}", "sources": [unique_source], "visual": None}
         )
         excerpt = "Disposable test evidence for a sourced editorial draft with a local model."
         async with database.pool:

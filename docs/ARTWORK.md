@@ -1,6 +1,10 @@
 # Editorial artwork
 
-All eight WebP assets were created with the built-in ImageGen tool for this project. They are illustrative editorial images. Original reporting and scientific photographs remain linked in each story’s sources.
+All eight WebP covers were created with the built-in ImageGen tool for this project. Each carries an illustrative credit. The visual engine also uses a credited telescope observation where the original image explains the story.
+
+## twa-7-observation.jpg
+
+The checked-in asset is the ESA/Webb screen-size JPEG. The required credit reads **ESA/Webb, NASA, CSA, A.M. Lagrange, M. Zamani (ESA/Webb)**. The story labels it a documentary observation and links the original and CC BY 4.0 license. [Original image](https://esawebb.org/images/weic2512/) · [ESA/Webb reuse terms](https://esawebb.org/copyright/)
 
 ## processor.webp
 

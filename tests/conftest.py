@@ -56,6 +56,7 @@ class FixtureModel:
                         "text": quote,
                         "kind": "event",
                         "signal": "stated",
+                        "benchmark": None,
                         "evidence": [
                             {"source_id": candidate["id"], "quote": quote, "relation": "supports"}
                             for candidate in sources

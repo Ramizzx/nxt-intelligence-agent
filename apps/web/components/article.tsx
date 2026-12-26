@@ -22,6 +22,8 @@ import { toggleSlug, updateReader, useReader } from "@/lib/reader";
 import { formatDate } from "@/lib/reading";
 import { BookmarkButton, ReadButton, StoryMedia, StoryTile } from "./stories";
 import { EditionBadge } from "./today";
+import { StoryVisual } from "./visuals/story-visual";
+import { SocialCard } from "./visuals/social-card";
 
 const sections = Object.entries(sectionLabels) as [keyof typeof sectionLabels, string][];
 const sectionIcons = {
@@ -200,6 +202,7 @@ export function ArticleView({
               <Bell size={17} aria-hidden="true" /> {followed ? "Following" : "Follow"}
             </button>
             <ShareStory story={story} />
+            <SocialCard story={story} />
           </div>
         </div>
       </header>
@@ -207,6 +210,7 @@ export function ArticleView({
       <div className="article-body">
         <nav className="article-toc" aria-label="In this story">
           <span>In this story</span>
+          {story.visual && <a href="#story-visual">Visual explanation</a>}
           {sections.map(([key, label]) => (
             <a href={`#${key}`} key={key}>
               {label}
@@ -216,6 +220,7 @@ export function ArticleView({
           <a href="#sources">Original sources</a>
         </nav>
         <div className="article-sections">
+          <StoryVisual story={story} />
           {sections.map(([key, label]) => {
             const Icon = sectionIcons[key];
             return (

@@ -16,7 +16,8 @@ flowchart TD
     Summarization --> QC[Quality control]
     QC -->|Retry within budget| Summarization
     QC -->|Unresolved issues| Review
-    QC -->|Pass| Draft[Verified draft and shared cache]
+    QC -->|Pass| Visual[Visual planning]
+    Visual --> Draft[Verified draft and shared cache]
     Review -->|Use verified claims| Summarization
     Review -->|Withhold| Withheld
     Draft -->|Editorial publish command| Catalog[Published catalog]
@@ -35,6 +36,8 @@ flowchart TD
 | Human review    | Resolves an interrupted run. An editor can withhold any paused story or continue a current mixed-evidence story using its verified claims. The resulting draft must pass quality control.                                                            | Local operator commands and the read-only workflow dashboard.                                                      |
 
 The graph never gives the model research, database, or publication tools. The provider receives a JSON data envelope in a separate message from its instructions. Evidence enters a model call only when the source permits model processing. Obvious instruction-like content is quarantined and excluded from model inputs. Exact-quote checks and a separate audit still apply to the rest of the content. The audit can miss subtle errors, so publication preserves the human gate.
+
+After quality control, a deterministic planning stage selects an evidence-linked visual for the verified story. [Visual Intelligence Engine](VISUALS.md)
 
 ## Research targets
 

@@ -17,7 +17,7 @@ from agents.intelligence.workflow import intelligence_graph
 from .intelligence_store import IntelligenceStore
 
 logger = logging.getLogger("nxt.intelligence")
-WORKFLOW_VERSION = 1
+WORKFLOW_VERSION = 2
 
 
 class IntelligenceRunner:

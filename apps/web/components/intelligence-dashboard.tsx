@@ -19,6 +19,7 @@ const steps = [
   ["editorial", "Editorial ranking"],
   ["summarization", "Summarization"],
   ["quality_control", "Quality control"],
+  ["visual_planning", "Visual planning"],
 ] as const;
 const rankFactors = {
   importance: "Importance",

@@ -212,6 +212,8 @@ def test_news_pipeline_database_and_authenticated_dashboard(migrated_database, f
             cached = await editorial_store.latest(rows[0]["cluster_id"])
             assert cached["status"] == "ready" and cached["cache_hits"] >= 2
             assert cached["snapshot"]["story"]["evidence"]["claims"]
+            assert cached["snapshot"]["story"]["visual"]["steps"]
+            assert cached["snapshot"]["traces"][-1]["stage"] == "visual_planning"
             assert await catalog.get(slug) is None
             draft, excerpt = (await catalog.drafts(slug))[0]
             assert draft["sources"][0]["publisher"] == official.publisher

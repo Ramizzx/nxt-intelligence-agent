@@ -66,6 +66,28 @@
           "professional": "Hardware, context size, and runtime affect usable speed and memory. The model can make factual mistakes.",
           "technical": "The model card documents training and behavior limits. Treat memory figures as deployment guidance and validate latency and correctness for your workload."
         }
+      },
+      "visual": {
+        "version": 1,
+        "type": "before_after",
+        "title": "Where does the model run?",
+        "caption": "The same kind of task can run on a hosted service or on supported hardware you manage.",
+        "accessibility_description": "Compare a remote request with an on-device request. Each view shows where inference takes place.",
+        "evidence": ["s1", "s2"],
+        "before": {
+          "id": "hosted",
+          "label": "Hosted request",
+          "detail": "Your app sends the prompt to a hosted service. The model runs there and returns its answer to your app.",
+          "glyph": "network",
+          "evidence": ["s1"]
+        },
+        "after": {
+          "id": "local",
+          "label": "Local inference",
+          "detail": "A compatible runner loads the downloaded weights on your hardware and produces the answer on that device.",
+          "glyph": "device",
+          "evidence": ["s1", "s2"]
+        }
       }
     },
     {
@@ -82,6 +104,11 @@
           "publisher": "OpenAI",
           "title": "Introducing GPT-5",
           "url": "https://openai.com/index/introducing-gpt-5/"
+        },
+        {
+          "publisher": "OpenAI",
+          "title": "OpenAI’s benchmark report",
+          "url": "https://openai.com/index/introducing-gpt-5-for-developers/"
         }
       ],
       "art": {
@@ -115,6 +142,233 @@
           "professional": "The launch configuration is historical. Model behavior, product access, and feature names can change.",
           "technical": "The vendor's release descriptions characterize its own launch. They cannot establish reliability for an untested task distribution."
         }
+      },
+      "evidence": {
+        "claims": [
+          {
+            "id": "c1",
+            "text": "OpenAI reported 85.7% for GPT-5 on GPQA Diamond.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "GPT-5",
+              "metric": "GPQA Diamond",
+              "value": 85.7,
+              "unit": "%",
+              "conditions": "High reasoning effort · no tools"
+            }
+          },
+          {
+            "id": "c2",
+            "text": "OpenAI reported 82.3% for GPT-5 mini on GPQA Diamond.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "GPT-5 mini",
+              "metric": "GPQA Diamond",
+              "value": 82.3,
+              "unit": "%",
+              "conditions": "High reasoning effort · no tools"
+            }
+          },
+          {
+            "id": "c3",
+            "text": "OpenAI reported 71.2% for GPT-5 nano on GPQA Diamond.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "GPT-5 nano",
+              "metric": "GPQA Diamond",
+              "value": 71.2,
+              "unit": "%",
+              "conditions": "High reasoning effort · no tools"
+            }
+          },
+          {
+            "id": "c4",
+            "text": "OpenAI reported 83.3% for o3 on GPQA Diamond.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "o3",
+              "metric": "GPQA Diamond",
+              "value": 83.3,
+              "unit": "%",
+              "conditions": "High reasoning effort · no tools"
+            }
+          },
+          {
+            "id": "c5",
+            "text": "OpenAI reported 81.4% for o4-mini on GPQA Diamond.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "o4-mini",
+              "metric": "GPQA Diamond",
+              "value": 81.4,
+              "unit": "%",
+              "conditions": "High reasoning effort · no tools"
+            }
+          },
+          {
+            "id": "c6",
+            "text": "OpenAI reported 74.9% for GPT-5 on SWE-bench Verified.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "GPT-5",
+              "metric": "SWE-bench Verified",
+              "value": 74.9,
+              "unit": "%",
+              "conditions": "High reasoning effort · 477 testable tasks"
+            }
+          },
+          {
+            "id": "c7",
+            "text": "OpenAI reported 71.0% for GPT-5 mini on SWE-bench Verified.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "GPT-5 mini",
+              "metric": "SWE-bench Verified",
+              "value": 71.0,
+              "unit": "%",
+              "conditions": "High reasoning effort · 477 testable tasks"
+            }
+          },
+          {
+            "id": "c8",
+            "text": "OpenAI reported 54.7% for GPT-5 nano on SWE-bench Verified.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "GPT-5 nano",
+              "metric": "SWE-bench Verified",
+              "value": 54.7,
+              "unit": "%",
+              "conditions": "High reasoning effort · 477 testable tasks"
+            }
+          },
+          {
+            "id": "c9",
+            "text": "OpenAI reported 69.1% for o3 on SWE-bench Verified.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "o3",
+              "metric": "SWE-bench Verified",
+              "value": 69.1,
+              "unit": "%",
+              "conditions": "High reasoning effort · 477 testable tasks"
+            }
+          },
+          {
+            "id": "c10",
+            "text": "OpenAI reported 68.1% for o4-mini on SWE-bench Verified.",
+            "kind": "benchmark",
+            "measurement": "vendor_reported",
+            "source_urls": ["https://openai.com/index/introducing-gpt-5-for-developers/"],
+            "benchmark": {
+              "model": "o4-mini",
+              "metric": "SWE-bench Verified",
+              "value": 68.1,
+              "unit": "%",
+              "conditions": "High reasoning effort · 477 testable tasks"
+            }
+          }
+        ],
+        "fields": {}
+      },
+      "visual": {
+        "version": 1,
+        "type": "benchmark",
+        "title": "GPT-5 launch benchmarks",
+        "caption": "Compare model families within the same launch test. These are vendor-reported results.",
+        "accessibility_description": "Choose a test, inspect individual model scores, or open the accessible data table.",
+        "evidence": ["s2"],
+        "series": [
+          {
+            "id": "science",
+            "label": "Science reasoning",
+            "metric": "GPQA Diamond",
+            "unit": "%",
+            "conditions": "High reasoning effort · no tools",
+            "caption": "Graduate-level science questions answered without tools.",
+            "origin": "vendor_reported",
+            "points": [
+              {
+                "label": "GPT-5",
+                "value": 85.7,
+                "evidence": ["c1"]
+              },
+              {
+                "label": "GPT-5 mini",
+                "value": 82.3,
+                "evidence": ["c2"]
+              },
+              {
+                "label": "GPT-5 nano",
+                "value": 71.2,
+                "evidence": ["c3"]
+              },
+              {
+                "label": "o3",
+                "value": 83.3,
+                "evidence": ["c4"]
+              },
+              {
+                "label": "o4-mini",
+                "value": 81.4,
+                "evidence": ["c5"]
+              }
+            ]
+          },
+          {
+            "id": "coding",
+            "label": "Coding",
+            "metric": "SWE-bench Verified",
+            "unit": "%",
+            "conditions": "High reasoning effort · 477 testable tasks",
+            "caption": "Software issues resolved in existing repositories. OpenAI evaluated 477 of the 500 tasks.",
+            "origin": "vendor_reported",
+            "points": [
+              {
+                "label": "GPT-5",
+                "value": 74.9,
+                "evidence": ["c6"]
+              },
+              {
+                "label": "GPT-5 mini",
+                "value": 71.0,
+                "evidence": ["c7"]
+              },
+              {
+                "label": "GPT-5 nano",
+                "value": 54.7,
+                "evidence": ["c8"]
+              },
+              {
+                "label": "o3",
+                "value": 69.1,
+                "evidence": ["c9"]
+              },
+              {
+                "label": "o4-mini",
+                "value": 68.1,
+                "evidence": ["c10"]
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -169,6 +423,49 @@
           "professional": "Device support, language availability, operating system, and settings affect access. Generated output still needs review.",
           "technical": "Model availability and capability are explicit runtime constraints. Validate output and provide a non-generative fallback."
         }
+      },
+      "visual": {
+        "version": 1,
+        "type": "architecture",
+        "title": "An app’s path to Apple’s on-device model",
+        "caption": "Select a layer to follow a supported app request from Swift to the model.",
+        "accessibility_description": "A directional system diagram connects the application, Foundation Models framework, and the on-device language model.",
+        "evidence": ["s1", "s2"],
+        "nodes": [
+          {
+            "id": "framework",
+            "label": "Foundation Models",
+            "detail": "The Swift framework exposes a language-model session and lets an app request structured output.",
+            "glyph": "process",
+            "evidence": ["s2"]
+          },
+          {
+            "id": "app",
+            "label": "Swift app",
+            "detail": "The app provides the instructions and the data for a bounded feature, such as organizing notes.",
+            "glyph": "input",
+            "evidence": ["s1", "s2"]
+          },
+          {
+            "id": "model",
+            "label": "On-device model",
+            "detail": "Supported requests run using the model on the device. Availability depends on the device and its Apple Intelligence settings.",
+            "glyph": "device",
+            "evidence": ["s1", "s2"]
+          }
+        ],
+        "connections": [
+          {
+            "source": "app",
+            "target": "framework",
+            "label": "Requests generation"
+          },
+          {
+            "source": "framework",
+            "target": "model",
+            "label": "Runs inference locally"
+          }
+        ]
       }
     },
     {
@@ -190,6 +487,11 @@
           "publisher": "NASA Science",
           "title": "TWA 7 image and observation details",
           "url": "https://science.nasa.gov/asset/webb/twa-7-miri-vlt-image/"
+        },
+        {
+          "publisher": "ESA/Webb",
+          "title": "High-contrast coronograph image of TWA 7b",
+          "url": "https://esawebb.org/images/weic2512/"
         }
       ],
       "art": {
@@ -223,6 +525,15 @@
           "professional": "The mass is an initial estimate, and the detection is presented as a candidate in the source report.",
           "technical": "Estimated properties depend on the available photometry and physical models. Follow-up observations can test the interpretation."
         }
+      },
+      "visual": {
+        "version": 1,
+        "type": "media",
+        "title": "Find the candidate planet in the observation",
+        "caption": "The star symbol marks the suppressed starlight. The orange point just above and right of it is the candidate. The distant point at left is a background star.",
+        "accessibility_description": "A combined infrared observation with the candidate beside a masked central star and an unrelated background source to the left.",
+        "evidence": ["s2", "s3"],
+        "asset_id": "twa-7-observation"
       }
     },
     {
@@ -272,6 +583,37 @@
           "professional": "Generated overviews can misstate or omit details. Feature availability described at launch may evolve.",
           "technical": "Treat output as a derived artifact with possible omissions and synthesis errors. Verify claims against primary inputs."
         }
+      },
+      "visual": {
+        "version": 1,
+        "type": "workflow",
+        "title": "From reading material to narrated slides",
+        "caption": "Follow the NotebookLM workflow, then compare the output with the notebook sources.",
+        "accessibility_description": "A three-stage process shows notebook sources, the generation step, and a narrated visual overview.",
+        "evidence": ["s1"],
+        "steps": [
+          {
+            "id": "sources",
+            "label": "Add source material",
+            "detail": "The notebook can hold articles or documents you want to understand.",
+            "glyph": "storage",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "explain",
+            "label": "Build the explanation",
+            "detail": "NotebookLM pulls relevant ideas and materials together for an overview.",
+            "glyph": "process",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "overview",
+            "label": "Review narrated slides",
+            "detail": "The result pairs an explanation with visuals and material from the notebook. Check important details against the sources.",
+            "glyph": "output",
+            "evidence": ["s1"]
+          }
+        ]
       }
     },
     {
@@ -317,6 +659,37 @@
           "professional": "The source describes a preview. API names, limits, and availability can change.",
           "technical": "Budget effects are workload dependent. Preview behavior should be rechecked before selecting a production configuration."
         }
+      },
+      "visual": {
+        "version": 1,
+        "type": "concept",
+        "title": "What a thinking budget changes",
+        "caption": "A thinking budget controls available reasoning work. The most suitable setting depends on the task.",
+        "accessibility_description": "An educational animation illustrates a request, the reasoning budget control, and the resulting answer.",
+        "evidence": ["s1"],
+        "steps": [
+          {
+            "id": "request",
+            "label": "Start with the task",
+            "detail": "A short lookup and a multi-step problem may call for different amounts of reasoning.",
+            "glyph": "input",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "budget",
+            "label": "Set the thinking budget",
+            "detail": "A developer can adjust how much reasoning work the preview model may use.",
+            "glyph": "process",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "check",
+            "label": "Compare the output",
+            "detail": "Check correctness and response time on your own examples before choosing a setting.",
+            "glyph": "review",
+            "evidence": ["s1"]
+          }
+        ]
       }
     },
     {
@@ -333,6 +706,16 @@
           "publisher": "Google DeepMind",
           "title": "Genie 3 research announcement",
           "url": "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/"
+        },
+        {
+          "publisher": "Google DeepMind",
+          "title": "Genie 2 research announcement",
+          "url": "https://deepmind.google/blog/genie-2-a-large-scale-foundation-world-model/"
+        },
+        {
+          "publisher": "Google DeepMind",
+          "title": "Genie research publication",
+          "url": "https://deepmind.google/research/publications/60474/"
         }
       ],
       "art": {
@@ -366,6 +749,73 @@
           "professional": "DeepMind describes limited consistency over time and other capabilities as research-stage.",
           "technical": "A coherent visual sequence does not establish physical validity. The report discusses constraints on duration and interactions."
         }
+      },
+      "evidence": {
+        "claims": [
+          {
+            "id": "c1",
+            "text": "Research describes generating playable environments where actions change the next frame.",
+            "kind": "event",
+            "measurement": "none",
+            "source_urls": ["https://deepmind.google/research/publications/60474/"],
+            "milestone": "2024-02-23"
+          },
+          {
+            "id": "c2",
+            "text": "The research extends playable generation to a wider range of three-dimensional environments.",
+            "kind": "event",
+            "measurement": "none",
+            "source_urls": [
+              "https://deepmind.google/blog/genie-2-a-large-scale-foundation-world-model/"
+            ],
+            "milestone": "2024-12-04"
+          },
+          {
+            "id": "c3",
+            "text": "The research preview makes generated environments navigable in real time from a text prompt.",
+            "kind": "event",
+            "measurement": "none",
+            "source_urls": [
+              "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/"
+            ],
+            "milestone": "2025-08-05"
+          }
+        ],
+        "fields": {}
+      },
+      "visual": {
+        "version": 1,
+        "type": "timeline",
+        "title": "From playable frames to real-time worlds",
+        "caption": "These dates mark DeepMind research publications and announcements.",
+        "accessibility_description": "A chronological timeline covers Genie, Genie 2, and Genie 3 with a source for each milestone.",
+        "evidence": ["c1", "c2", "c3"],
+        "milestones": [
+          {
+            "id": "genie",
+            "label": "Genie",
+            "detail": "Research describes generating playable environments where actions change the next frame.",
+            "glyph": "output",
+            "evidence": ["c1"],
+            "date": "2024-02-23"
+          },
+          {
+            "id": "genie-2",
+            "label": "Genie 2",
+            "detail": "The research extends playable generation to a wider range of three-dimensional environments.",
+            "glyph": "output",
+            "evidence": ["c2"],
+            "date": "2024-12-04"
+          },
+          {
+            "id": "genie-3",
+            "label": "Genie 3",
+            "detail": "The research preview makes generated environments navigable in real time from a text prompt.",
+            "glyph": "output",
+            "evidence": ["c3"],
+            "date": "2025-08-05"
+          }
+        ]
       }
     },
     {
@@ -420,6 +870,37 @@
           "professional": "Observations come from this landing and operating window. Conditions elsewhere can differ.",
           "technical": "Extrapolating observations requires accounting for the vehicle, surface material, and descent profile."
         }
+      },
+      "visual": {
+        "version": 1,
+        "type": "steps",
+        "title": "How the cameras studied lunar dust",
+        "caption": "The camera study observed the descent plume around one lander at one site.",
+        "accessibility_description": "An illustrated sequence explains dust movement, overlapping camera views, and what researchers can learn from those images.",
+        "evidence": ["s2"],
+        "steps": [
+          {
+            "id": "dust",
+            "label": "Engine flow moves dust",
+            "detail": "During descent, the lander’s engine exhaust interacts with loose material on the Moon’s surface.",
+            "glyph": "process",
+            "evidence": ["s2"]
+          },
+          {
+            "id": "views",
+            "label": "Cameras capture the interaction",
+            "detail": "The experiment records the same event from multiple viewpoints to aid a spatial interpretation.",
+            "glyph": "science",
+            "evidence": ["s2"]
+          },
+          {
+            "id": "evidence",
+            "label": "Use the images for future landings",
+            "detail": "Researchers can study how the surface changed and use the evidence to inform landing-site preparation.",
+            "glyph": "review",
+            "evidence": ["s2"]
+          }
+        ]
       }
     },
     {
@@ -470,6 +951,44 @@
           "professional": "One final is a limited basis for judging a team's quality across a season.",
           "technical": "The reported result and events are observed outcomes. Tactical or predictive claims need additional data."
         }
+      },
+      "visual": {
+        "version": 1,
+        "title": "Understand the concept",
+        "caption": "Explore each part of the explanation and open the original evidence.",
+        "accessibility_description": "An ordered visual guide with labels, explanatory text, and evidence links for each part.",
+        "evidence": ["s1"],
+        "type": "concept",
+        "steps": [
+          {
+            "id": "what",
+            "label": "What changed",
+            "detail": "Chelsea won the 2025 club tournament by beating Paris Saint-Germain three goals to zero.",
+            "glyph": "input",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "how",
+            "label": "How it works",
+            "detail": "Cole Palmer scored twice and helped João Pedro score another goal before halftime.",
+            "glyph": "process",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "why",
+            "label": "Why it matters",
+            "detail": "The tournament lets clubs from different parts of the world play each other.",
+            "glyph": "output",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "limits",
+            "label": "What to check",
+            "detail": "The score tells you who won that day. It cannot tell you who will win next time.",
+            "glyph": "review",
+            "evidence": ["s1"]
+          }
+        ]
       }
     },
     {
@@ -515,6 +1034,44 @@
           "professional": "Software compatibility and GameChat access depend on the title, accessories, region, and service conditions.",
           "technical": "Launch details are a dated reference. Confirm title-level compatibility and post-launch access conditions separately."
         }
+      },
+      "visual": {
+        "version": 1,
+        "title": "Understand the concept",
+        "caption": "Explore each part of the explanation and open the original evidence.",
+        "accessibility_description": "An ordered visual guide with labels, explanatory text, and evidence links for each part.",
+        "evidence": ["s1"],
+        "type": "concept",
+        "steps": [
+          {
+            "id": "what",
+            "label": "What changed",
+            "detail": "Nintendo released the Switch 2 on June 5, 2025. Friends can talk online while they play.",
+            "glyph": "input",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "how",
+            "label": "How it works",
+            "detail": "The console can play on a TV or in your hands. GameChat lets friends join a conversation while playing.",
+            "glyph": "process",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "why",
+            "label": "Why it matters",
+            "detail": "Friends can keep talking even when they choose different games.",
+            "glyph": "output",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "limits",
+            "label": "What to check",
+            "detail": "Some older games and accessories may work differently. Online features have rules and requirements.",
+            "glyph": "review",
+            "evidence": ["s1"]
+          }
+        ]
       }
     },
     {
@@ -571,6 +1128,49 @@
           "professional": "The announcement describes the deal at signing. Restart execution depends on work and approvals.",
           "technical": "Treat forecasts as dated project estimates. An off-take agreement is distinct from regulatory clearance and commercial operation."
         }
+      },
+      "visual": {
+        "version": 1,
+        "type": "knowledge_map",
+        "title": "What a plant restart depends on",
+        "caption": "The agreement, engineering work, and regulatory review address different parts of a proposed restart.",
+        "accessibility_description": "A central restart proposal connects to planned investment and approvals, with a description for each relationship.",
+        "evidence": ["s1"],
+        "nodes": [
+          {
+            "id": "restart",
+            "label": "Proposed restart",
+            "detail": "Constellation plans to return the former Three Mile Island Unit 1 reactor to service as the Crane Clean Energy Center.",
+            "glyph": "process",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "buyer",
+            "label": "Power buyer",
+            "detail": "Microsoft entered a long-term agreement to buy electricity if the project goes ahead.",
+            "glyph": "output",
+            "evidence": ["s1"]
+          },
+          {
+            "id": "review",
+            "label": "Regulatory review",
+            "detail": "A restart depends on approvals and the engineering work needed to restore the plant.",
+            "glyph": "review",
+            "evidence": ["s1"]
+          }
+        ],
+        "connections": [
+          {
+            "source": "restart",
+            "target": "buyer",
+            "label": "Commercial agreement"
+          },
+          {
+            "source": "restart",
+            "target": "review",
+            "label": "Restart conditions"
+          }
+        ]
       }
     }
   ]

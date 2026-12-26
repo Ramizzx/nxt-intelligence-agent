@@ -7,7 +7,7 @@ import type { Catalog, Category, Story } from "@nxt/schemas";
 import { matchesStory } from "@/lib/reading";
 import { EditionBadge } from "./today";
 import { StoryTile, TopicFilters } from "./stories";
-import { ModelComparison } from "./model-comparison";
+import { BenchmarkChart } from "./visuals/benchmark";
 
 const perPage = 6;
 
@@ -112,6 +112,7 @@ const radarKinds = ["All", "Model", "Tool", "Research"] as const;
 export function RadarView({ catalog }: { catalog: Catalog }) {
   const [kind, setKind] = useState<(typeof radarKinds)[number]>("All");
   const [limit, setLimit] = useState(perPage);
+  const benchmark = catalog.stories.find((story) => story.visual?.type === "benchmark");
   const feed: Story[] = catalog.stories
     .filter(
       (story) =>
@@ -125,8 +126,8 @@ export function RadarView({ catalog }: { catalog: Catalog }) {
       <PageHeading title="AI Radar" eyebrow={<EditionBadge mode={catalog.mode} />}>
         Keep up with model releases, new tools, and AI research.
       </PageHeading>
-      {catalog.mode === "demo" && catalog.stories.some((story) => story.slug === "gpt-5") && (
-        <ModelComparison />
+      {benchmark?.visual?.type === "benchmark" && (
+        <BenchmarkChart story={benchmark} visual={benchmark.visual} />
       )}
       <section className="radar-feed" aria-labelledby="radar-feed-heading">
         <div className="section-heading">

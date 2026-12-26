@@ -1,5 +1,6 @@
 import re
 
+from agents.visualization.evidence import verified_milestone
 from apps.api.nxt_api.models import Source, Story, StoryClaim, StoryEvidence
 
 from .schemas import Candidate, LedgerEntry, Rank, Summary, SummaryMode, VerifiedClaim
@@ -97,12 +98,18 @@ def to_story(
     }
     fields = {key: line.claim_ids for key, line in summary.fields().items() if line.claim_ids}
     used = {claim_id for ids in fields.values() for claim_id in ids}
+    used.update(claim.id for claim in claims if claim.benchmark is not None)
     by_id = {entry.id: entry for entry in ledger}
     references = [
         StoryClaim(
             id=claim.id,
             text=claim.text,
             measurement=claim.measurement,
+            kind=claim.kind,
+            benchmark=claim.benchmark,
+            milestone=verified_milestone(claim.text, [item.quote for item in claim.evidence])
+            if claim.kind == "event"
+            else None,
             source_urls=list(dict.fromkeys(by_id[item.source_id].url for item in claim.evidence)),
         )
         for claim in claims

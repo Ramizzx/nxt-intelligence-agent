@@ -3,25 +3,14 @@ from typing import Literal, TypedDict
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from apps.api.nxt_api.models import Category, StoryKind
+from apps.api.nxt_api.visual_models import BenchmarkFact, ClaimKind, Measurement
 
 SourceRole = Literal[
     "announcement", "documentation", "primary", "independent_reporting", "independent_measurement"
 ]
-ClaimKind = Literal[
-    "event",
-    "architecture",
-    "capability",
-    "availability",
-    "pricing",
-    "specification",
-    "benchmark",
-    "limitation",
-    "context",
-]
 ClaimStatus = Literal[
     "verified", "unsupported", "contradicted", "unverified_announcement", "rumor", "outdated"
 ]
-Measurement = Literal["none", "vendor_reported", "independently_measured"]
 WorkflowStatus = Literal["running", "review", "withheld", "ready"]
 JsonObject = dict[str, object]
 
@@ -71,6 +60,7 @@ class ProposedClaim(Structured):
     kind: ClaimKind
     signal: Literal["stated", "unverified_announcement", "rumor"]
     evidence: list[EvidenceQuote] = Field(max_length=5)
+    benchmark: BenchmarkFact | None
 
 
 class ExtractedClaims(Structured):
@@ -84,6 +74,7 @@ class VerifiedClaim(Structured):
     status: ClaimStatus
     measurement: Measurement = "none"
     evidence: list[EvidenceQuote]
+    benchmark: BenchmarkFact | None = None
 
 
 class Rank(Structured):
