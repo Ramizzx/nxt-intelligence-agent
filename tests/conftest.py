@@ -20,6 +20,7 @@ def migrated_database():
             ("stories", "story_catalog"),
             ("ingestion_sources", "news_ingestion"),
             ("intelligence_runs", "intelligence_workflow"),
+            ("radar_entries", "model_radar"),
         ):
             if not connection.execute("select to_regclass(%s)", ("nxt." + table,)).fetchone()[0]:
                 migration = next(Path("database/migrations").glob("*_" + suffix + ".sql"))

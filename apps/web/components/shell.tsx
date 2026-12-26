@@ -42,7 +42,13 @@ function NavLink({ item, path }: { item: (typeof nav)[number]; path: string }) {
     <Link
       href={item.href}
       className="nav-link"
-      aria-current={path === item.href ? "page" : undefined}
+      aria-current={
+        path === item.href
+          ? "page"
+          : item.href === "/radar" && path.startsWith("/radar/")
+            ? "location"
+            : undefined
+      }
     >
       <Icon size={19} strokeWidth={1.7} aria-hidden="true" /> <span>{item.label}</span>
     </Link>

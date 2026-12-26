@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { benchmarkFactSchema, checkVisualEvidence, visualSchema } from "./visuals";
 
+export * from "./radar";
 export { visualMedia, type VisualGlyph, type VisualSpec, type VisualStep } from "./visuals";
 
 export const categories = [

@@ -25,6 +25,8 @@ from .models import (
     StoryPage,
 )
 from .providers import ProviderError, get_provider
+from .radar_models import Key, RadarCatalog, RadarProfile
+from .radar_store import RadarStore
 from .repository import DemoRepository, PostgresRepository, Repository
 from .settings import Settings
 
@@ -37,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else None
     )
     repository: Repository = database or DemoRepository()
+    radar = RadarStore(database.pool if database else None)
     graph = answer_graph(repository, get_provider(settings))
 
     @asynccontextmanager
@@ -77,6 +80,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     async def catalog() -> Catalog:
         return await repository.catalog()
+
+    @api.get("/v1/radar", tags=["Radar"], summary="Read verified model, tool, and product releases")
+    async def radar_catalog() -> RadarCatalog:
+        return await radar.catalog()
+
+    @api.get(
+        "/v1/radar/{entry_id}", tags=["Radar"], summary="Read a release and its verified history"
+    )
+    async def radar_entry(entry_id: Key) -> RadarProfile:
+        item = await radar.get(entry_id)
+        if item is None:
+            raise HTTPException(404, "Radar release not found")
+        return RadarProfile(mode=settings.mode, entry=item)
 
     @api.get("/v1/stories", tags=["Stories"], summary="Filter and page through published stories")
     async def stories(

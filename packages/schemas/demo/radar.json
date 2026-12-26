@@ -1,0 +1,1231 @@
+{
+  "mode": "demo",
+  "entries": [
+    {
+      "id": "gpt-5",
+      "kind": "model",
+      "snapshots": [
+        {
+          "as_of": "2025-08-07",
+          "sources": {
+            "launch": {
+              "title": "Introducing GPT-5 for developers",
+              "publisher": "OpenAI",
+              "url": "https://openai.com/index/introducing-gpt-5-for-developers/",
+              "kind": "official",
+              "published_on": "2025-08-07"
+            },
+            "docs": {
+              "title": "GPT-5 API model documentation",
+              "publisher": "OpenAI",
+              "url": "https://developers.openai.com/api/docs/models/gpt-5",
+              "kind": "official",
+              "published_on": null
+            },
+            "try": {
+              "title": "OpenAI Playground",
+              "publisher": "OpenAI",
+              "url": "https://platform.openai.com/playground",
+              "kind": "official",
+              "published_on": null
+            },
+            "metr": {
+              "title": "GPT-5 evaluation report",
+              "publisher": "METR",
+              "url": "https://evals.alignment.org/evaluations/gpt-5-report/",
+              "kind": "independent",
+              "published_on": "2025-08-07"
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "GPT-5",
+              "provider": "OpenAI"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-08-07",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "available",
+              "scope": "Released on the OpenAI API at launch."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "weights": {
+            "value": "proprietary",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "inputs": {
+            "value": ["text", "image"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "outputs": {
+            "value": ["text"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "context": {
+            "value": {
+              "tokens": 400000,
+              "scope": "total context"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "prices": {
+            "value": [
+              {
+                "amount": 1.25,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "input",
+                "basis": "standard",
+                "band": "Text tokens"
+              },
+              {
+                "amount": 10,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "output",
+                "basis": "standard",
+                "band": "Text tokens"
+              }
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "api": {
+            "value": "OpenAI API model ID gpt-5.",
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "capabilities": {
+            "value": ["reasoning", "coding", "tool-calling", "structured-output"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "limitations": {
+            "value": [
+              "The documentation lists images as input only and gives a separate 128,000-token maximum for outputs."
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "links": {
+            "value": {
+              "docs": "docs",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs", "try"]
+          },
+          "benchmarks": [
+            {
+              "value": {
+                "name": "GPQA Diamond",
+                "suite": "gpqa-diamond",
+                "cohort": "openai-gpt5-launch-no-tools",
+                "methodology": "Graduate-level multiple-choice science questions from the Diamond subset, run without tools.",
+                "configuration": "High reasoning effort",
+                "score": 85.7,
+                "unit": "percent"
+              },
+              "checked_on": "2026-12-26",
+              "refs": ["launch"]
+            },
+            {
+              "value": {
+                "name": "SWE-bench Verified",
+                "suite": "swe-bench-verified",
+                "cohort": null,
+                "methodology": "OpenAI evaluated 477 of the 500 issues and used an additional verification prompt for GPT-5.",
+                "configuration": "High reasoning effort",
+                "score": 74.9,
+                "unit": "percent"
+              },
+              "checked_on": "2026-12-26",
+              "refs": ["launch"]
+            },
+            {
+              "value": {
+                "name": "METR software task horizon",
+                "suite": "metr-task-horizon",
+                "cohort": null,
+                "methodology": "METR estimated the human task duration associated with 50% model success across three task suites.",
+                "configuration": "Pre-release gpt-5-thinking. The report documents the confidence interval and task setup.",
+                "score": 137,
+                "unit": "minutes"
+              },
+              "checked_on": "2026-12-26",
+              "refs": ["metr"]
+            }
+          ],
+          "claims": [
+            {
+              "value": "OpenAI reported 74.9% on its SWE-bench Verified run.",
+              "checked_on": "2026-12-26",
+              "refs": ["launch"]
+            }
+          ],
+          "independent": [
+            {
+              "value": "METR estimated a 2-hour, 17-minute task horizon at 50% success on its own suite. Its 95% confidence interval ran from 65 minutes to 4 hours and 25 minutes. OpenAI reviewed and approved publication under the evaluation agreement.",
+              "checked_on": "2026-12-26",
+              "refs": ["metr"]
+            }
+          ],
+          "open_questions": [
+            {
+              "value": "How does the measured task horizon transfer to a production repository? METR discusses how its test tasks differ from real-world work.",
+              "checked_on": "2026-12-26",
+              "refs": ["metr"]
+            }
+          ],
+          "guidance": {
+            "value": {
+              "audience": "Teams building tool-using assistants or code-review helpers.",
+              "use_cases": [
+                "Prototype function calling against read-only tools.",
+                "Evaluate suggested patches on your own regression suite."
+              ]
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5-mini",
+      "kind": "model",
+      "snapshots": [
+        {
+          "as_of": "2025-08-07",
+          "sources": {
+            "launch": {
+              "title": "Introducing GPT-5 for developers",
+              "publisher": "OpenAI",
+              "url": "https://openai.com/index/introducing-gpt-5-for-developers/",
+              "kind": "official",
+              "published_on": "2025-08-07"
+            },
+            "docs": {
+              "title": "GPT-5 mini API model documentation",
+              "publisher": "OpenAI",
+              "url": "https://developers.openai.com/api/docs/models/gpt-5-mini",
+              "kind": "official",
+              "published_on": null
+            },
+            "try": {
+              "title": "OpenAI Playground",
+              "publisher": "OpenAI",
+              "url": "https://platform.openai.com/playground",
+              "kind": "official",
+              "published_on": null
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "GPT-5 mini",
+              "provider": "OpenAI"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-08-07",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "available",
+              "scope": "Released on the OpenAI API at launch."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "weights": {
+            "value": "proprietary",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "inputs": {
+            "value": ["text", "image"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "outputs": {
+            "value": ["text"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "context": {
+            "value": {
+              "tokens": 400000,
+              "scope": "total context"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "prices": {
+            "value": [
+              {
+                "amount": 0.25,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "input",
+                "basis": "standard",
+                "band": "Text tokens"
+              },
+              {
+                "amount": 2,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "output",
+                "basis": "standard",
+                "band": "Text tokens"
+              }
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "api": {
+            "value": "OpenAI API model ID gpt-5-mini.",
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "capabilities": {
+            "value": ["reasoning", "coding", "tool-calling", "structured-output"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "limitations": {
+            "value": [
+              "The documentation lists images as input only and gives a separate 128,000-token maximum for outputs."
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "links": {
+            "value": {
+              "docs": "docs",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs", "try"]
+          },
+          "benchmarks": [
+            {
+              "value": {
+                "name": "GPQA Diamond",
+                "suite": "gpqa-diamond",
+                "cohort": "openai-gpt5-launch-no-tools",
+                "methodology": "Graduate-level multiple-choice science questions from the Diamond subset, run without tools.",
+                "configuration": "High reasoning effort",
+                "score": 82.3,
+                "unit": "percent"
+              },
+              "checked_on": "2026-12-26",
+              "refs": ["launch"]
+            }
+          ],
+          "claims": [],
+          "independent": [],
+          "guidance": {
+            "value": {
+              "audience": "Teams with repeatable, well-defined requests.",
+              "use_cases": [
+                "Build a structured ticket classifier and check accuracy against hand-labeled cases."
+              ]
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-oss-20b",
+      "kind": "model",
+      "snapshots": [
+        {
+          "as_of": "2025-08-05",
+          "sources": {
+            "launch": {
+              "title": "Introducing gpt-oss",
+              "publisher": "OpenAI",
+              "url": "https://openai.com/index/introducing-gpt-oss/",
+              "kind": "official",
+              "published_on": "2025-08-05"
+            },
+            "docs": {
+              "title": "gpt-oss-20b model card",
+              "publisher": "OpenAI",
+              "url": "https://huggingface.co/openai/gpt-oss-20b",
+              "kind": "official",
+              "published_on": null
+            },
+            "config": {
+              "title": "gpt-oss-20b model configuration",
+              "publisher": "OpenAI",
+              "url": "https://huggingface.co/openai/gpt-oss-20b/blob/main/config.json",
+              "kind": "official",
+              "published_on": null
+            },
+            "try": {
+              "title": "gpt-oss Playground",
+              "publisher": "OpenAI",
+              "url": "https://gpt-oss.com/",
+              "kind": "official",
+              "published_on": null
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "gpt-oss-20b",
+              "provider": "OpenAI"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-08-05",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "available",
+              "scope": "Downloadable model weights on Hugging Face."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "weights": {
+            "value": "open-weight",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "inputs": {
+            "value": ["text"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "outputs": {
+            "value": ["text"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "context": {
+            "value": {
+              "tokens": 131072,
+              "scope": "total context"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["config"]
+          },
+          "license": {
+            "value": "Apache 2.0. OpenAI also publishes a gpt-oss usage policy.",
+            "checked_on": "2026-12-26",
+            "refs": ["launch", "docs"]
+          },
+          "capabilities": {
+            "value": ["reasoning", "coding", "tool-calling", "structured-output"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch", "docs"]
+          },
+          "limitations": {
+            "value": [
+              "Only text input and output are documented.",
+              "Deployment requirements depend on the serving runtime and hardware."
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch", "docs"]
+          },
+          "links": {
+            "value": {
+              "docs": "docs",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs", "try"]
+          },
+          "guidance": {
+            "value": {
+              "audience": "Developers experimenting with self-hosted text reasoning.",
+              "use_cases": [
+                "Prototype local document queries on approved hardware.",
+                "Measure memory and latency at your target prompt lengths."
+              ]
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notebooklm-video-overviews",
+      "kind": "product",
+      "snapshots": [
+        {
+          "as_of": "2025-07-29",
+          "sources": {
+            "launch": {
+              "title": "NotebookLM introduces Video Overviews",
+              "publisher": "Google",
+              "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/notebooklm-video-overviews-studio-upgrades/",
+              "kind": "official",
+              "published_on": "2025-07-29"
+            },
+            "try": {
+              "title": "NotebookLM",
+              "publisher": "Google",
+              "url": "https://notebooklm.google.com/",
+              "kind": "official",
+              "published_on": null
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "NotebookLM Video Overviews",
+              "provider": "Google"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-07-29",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "rolling-out",
+              "scope": "English rollout at launch."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "outputs": {
+            "value": ["video"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "capabilities": {
+            "value": ["video-generation"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "limitations": {
+            "value": [
+              "The initial format is a narrated slideshow built around the sources in a notebook."
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "links": {
+            "value": {
+              "docs": "launch",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch", "try"]
+          },
+          "guidance": {
+            "value": {
+              "audience": "Readers creating a first-pass explanation of a set of documents.",
+              "use_cases": [
+                "Create a walkthrough of an internal guide and verify each takeaway against the guide."
+              ]
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          }
+        },
+        {
+          "as_of": "2025-08-25",
+          "sources": {
+            "launch": {
+              "title": "NotebookLM introduces Video Overviews",
+              "publisher": "Google",
+              "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/notebooklm-video-overviews-studio-upgrades/",
+              "kind": "official",
+              "published_on": "2025-07-29"
+            },
+            "try": {
+              "title": "NotebookLM",
+              "publisher": "Google",
+              "url": "https://notebooklm.google.com/",
+              "kind": "official",
+              "published_on": null
+            },
+            "update": {
+              "title": "NotebookLM expands Video Overviews to more languages",
+              "publisher": "Google",
+              "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/notebook-lm-audio-video-overviews-more-languages-longer-content/",
+              "kind": "official",
+              "published_on": "2025-08-25"
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "NotebookLM Video Overviews",
+              "provider": "Google"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-07-29",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "rolling-out",
+              "scope": "Rollout expanded to more than 80 languages."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["update"]
+          },
+          "outputs": {
+            "value": ["video"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "capabilities": {
+            "value": ["video-generation"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "limitations": {
+            "value": [
+              "The initial format is a narrated slideshow built around the sources in a notebook."
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "links": {
+            "value": {
+              "docs": "launch",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch", "try"]
+          },
+          "guidance": {
+            "value": {
+              "audience": "Readers creating a first-pass explanation of a set of documents.",
+              "use_cases": [
+                "Create a walkthrough of an internal guide and verify each takeaway against the guide."
+              ]
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-2-5-flash",
+      "kind": "model",
+      "snapshots": [
+        {
+          "as_of": "2025-06-17",
+          "sources": {
+            "launch": {
+              "title": "Gemini 2.5 stable releases",
+              "publisher": "Google",
+              "url": "https://developers.googleblog.com/en/gemini-2-5-thinking-model-updates/",
+              "kind": "official",
+              "published_on": "2025-06-17"
+            },
+            "docs": {
+              "title": "Gemini 2.5 Flash model reference",
+              "publisher": "Google",
+              "url": "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash",
+              "kind": "official",
+              "published_on": null
+            },
+            "pricing": {
+              "title": "Gemini API pricing",
+              "publisher": "Google",
+              "url": "https://ai.google.dev/gemini-api/docs/pricing",
+              "kind": "official",
+              "published_on": null
+            },
+            "try": {
+              "title": "Google AI Studio",
+              "publisher": "Google",
+              "url": "https://aistudio.google.com/",
+              "kind": "official",
+              "published_on": null
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "Gemini 2.5 Flash",
+              "provider": "Google"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-06-17",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "available",
+              "scope": "Stable model release through the Gemini API."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "weights": {
+            "value": "proprietary",
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "inputs": {
+            "value": ["text", "image", "audio", "video"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "outputs": {
+            "value": ["text"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "context": {
+            "value": {
+              "tokens": 1048576,
+              "scope": "input limit"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "prices": {
+            "value": [
+              {
+                "amount": 0.3,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "input",
+                "basis": "standard",
+                "band": "Text tokens"
+              },
+              {
+                "amount": 2.5,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "output",
+                "basis": "standard",
+                "band": "Text tokens"
+              }
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch", "pricing"]
+          },
+          "api": {
+            "value": "Gemini API model ID gemini-2.5-flash.",
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "capabilities": {
+            "value": ["reasoning", "tool-calling", "structured-output"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "limitations": {
+            "value": [
+              "The standard Flash endpoint outputs text. Its input limit and output limit are separate."
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "links": {
+            "value": {
+              "docs": "docs",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs", "try"]
+          },
+          "guidance": {
+            "value": {
+              "audience": "Teams extracting information from mixed media.",
+              "use_cases": [
+                "Extract structured notes from short clips and compare them with a human transcript."
+              ]
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "qwen3-embedding-0-6b",
+      "kind": "model",
+      "snapshots": [
+        {
+          "as_of": "2025-06-05",
+          "sources": {
+            "launch": {
+              "title": "Qwen3 Embedding release",
+              "publisher": "Qwen Team",
+              "url": "https://qwenlm.github.io/blog/qwen3-embedding/",
+              "kind": "official",
+              "published_on": "2025-06-05"
+            },
+            "docs": {
+              "title": "Qwen3-Embedding-0.6B model card",
+              "publisher": "Qwen Team",
+              "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B",
+              "kind": "official",
+              "published_on": null
+            },
+            "try": {
+              "title": "Qwen3 Embedding repository and runnable examples",
+              "publisher": "Qwen Team",
+              "url": "https://github.com/QwenLM/Qwen3-Embedding",
+              "kind": "official",
+              "published_on": null
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "Qwen3-Embedding-0.6B",
+              "provider": "Qwen Team"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-06-05",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "available",
+              "scope": "Downloadable model weights on Hugging Face and ModelScope."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "weights": {
+            "value": "open-weight",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "inputs": {
+            "value": ["text"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "outputs": {
+            "value": ["embedding"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "context": {
+            "value": {
+              "tokens": "32K",
+              "scope": "sequence limit"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "license": {
+            "value": "Apache 2.0",
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "capabilities": {
+            "value": ["embeddings"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "limitations": {
+            "value": ["The model returns vectors for retrieval and similarity applications."],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "links": {
+            "value": {
+              "docs": "docs",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs", "try"]
+          },
+          "guidance": {
+            "value": {
+              "audience": "Search and retrieval teams building a local embedding pipeline.",
+              "use_cases": [
+                "Index approved documents for semantic search.",
+                "Measure recall on queries in the languages you support."
+              ]
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-sonnet-4",
+      "kind": "model",
+      "snapshots": [
+        {
+          "as_of": "2025-05-22",
+          "sources": {
+            "launch": {
+              "title": "Introducing Claude 4",
+              "publisher": "Anthropic",
+              "url": "https://www.anthropic.com/news/claude-4",
+              "kind": "official",
+              "published_on": "2025-05-22"
+            },
+            "docs": {
+              "title": "Claude models documentation",
+              "publisher": "Anthropic",
+              "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+              "kind": "official",
+              "published_on": null
+            },
+            "try": {
+              "title": "Claude Console",
+              "publisher": "Anthropic",
+              "url": "https://platform.claude.com/",
+              "kind": "official",
+              "published_on": null
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "Claude Sonnet 4",
+              "provider": "Anthropic"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-05-22",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "available",
+              "scope": "Available at launch on Anthropic’s API, Amazon Bedrock, and Vertex AI."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "weights": {
+            "value": "proprietary",
+            "checked_on": "2026-12-26",
+            "refs": ["launch", "docs"]
+          },
+          "inputs": {
+            "value": ["text", "image"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "outputs": {
+            "value": ["text"],
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "context": {
+            "value": {
+              "tokens": 200000,
+              "scope": "total context"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "prices": {
+            "value": [
+              {
+                "amount": 3,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "input",
+                "basis": "standard",
+                "band": "Text tokens"
+              },
+              {
+                "amount": 15,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "output",
+                "basis": "standard",
+                "band": "Text tokens"
+              }
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "api": {
+            "value": "Claude API model ID claude-sonnet-4-20250514.",
+            "checked_on": "2026-12-26",
+            "refs": ["docs"]
+          },
+          "capabilities": {
+            "value": ["reasoning", "coding", "tool-calling"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "limitations": {
+            "value": [
+              "The launch announcement says thinking summaries are returned in place of raw reasoning traces for most users."
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "links": {
+            "value": {
+              "docs": "docs",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs", "try"]
+          },
+          "predecessor": {
+            "value": {
+              "id": "claude-sonnet-3-7",
+              "change": "Anthropic added parallel tool use and allowed tool calls during extended thinking. Its published standard input and output prices stayed the same."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "benchmarks": [
+            {
+              "value": {
+                "name": "SWE-bench Verified",
+                "suite": "swe-bench-verified",
+                "cohort": null,
+                "methodology": "Anthropic evaluated the full 500 issues with shell and file-editing tools, using its own scaffold.",
+                "configuration": "Extended thinking off. Standard compute.",
+                "score": 72.7,
+                "unit": "percent"
+              },
+              "checked_on": "2026-12-26",
+              "refs": ["launch"]
+            }
+          ],
+          "claims": [
+            {
+              "value": "Anthropic reports improvements over Sonnet 3.7 in coding, reasoning, and instruction following.",
+              "checked_on": "2026-12-26",
+              "refs": ["launch"]
+            }
+          ],
+          "guidance": {
+            "value": {
+              "audience": "Teams testing coding assistants with multi-step tool use.",
+              "use_cases": ["Evaluate patch quality on repository tasks with a human review step."]
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "codex-cloud-preview",
+      "kind": "tool",
+      "snapshots": [
+        {
+          "as_of": "2025-05-16",
+          "sources": {
+            "launch": {
+              "title": "Introducing Codex",
+              "publisher": "OpenAI",
+              "url": "https://openai.com/index/introducing-codex/",
+              "kind": "official",
+              "published_on": "2025-05-16"
+            },
+            "docs": {
+              "title": "Codex cloud documentation",
+              "publisher": "OpenAI",
+              "url": "https://developers.openai.com/codex/cloud",
+              "kind": "official",
+              "published_on": null
+            },
+            "try": {
+              "title": "Codex",
+              "publisher": "OpenAI",
+              "url": "https://chatgpt.com/codex",
+              "kind": "official",
+              "published_on": null
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "Codex cloud preview",
+              "provider": "OpenAI"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-05-16",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "preview",
+              "scope": "Started rolling out to ChatGPT Pro, Team, and Enterprise users at launch."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "capabilities": {
+            "value": ["coding"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "limitations": {
+            "value": [
+              "The announcement calls this a research preview and asks users to review and validate proposed changes."
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "links": {
+            "value": {
+              "docs": "docs",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["docs", "try"]
+          },
+          "guidance": {
+            "value": {
+              "audience": "Developers evaluating cloud-based code delegation.",
+              "use_cases": ["Try a small documentation fix and inspect the diff before merging."]
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-sonnet-3-7",
+      "kind": "model",
+      "snapshots": [
+        {
+          "as_of": "2025-02-24",
+          "sources": {
+            "launch": {
+              "title": "Claude 3.7 Sonnet",
+              "publisher": "Anthropic",
+              "url": "https://www.anthropic.com/news/claude-3-7-sonnet",
+              "kind": "official",
+              "published_on": "2025-02-24"
+            },
+            "docs": {
+              "title": "Claude models documentation",
+              "publisher": "Anthropic",
+              "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+              "kind": "official",
+              "published_on": null
+            },
+            "try": {
+              "title": "Claude Console",
+              "publisher": "Anthropic",
+              "url": "https://platform.claude.com/",
+              "kind": "official",
+              "published_on": null
+            }
+          },
+          "identity": {
+            "value": {
+              "name": "Claude Sonnet 3.7",
+              "provider": "Anthropic"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "release": {
+            "value": "2025-02-24",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "availability": {
+            "value": {
+              "status": "available",
+              "scope": "Available at launch on Anthropic’s API, Amazon Bedrock, and Vertex AI."
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "weights": {
+            "value": "proprietary",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "prices": {
+            "value": [
+              {
+                "amount": 3,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "input",
+                "basis": "standard",
+                "band": "Text tokens"
+              },
+              {
+                "amount": 15,
+                "currency": "USD",
+                "unit": "million tokens",
+                "direction": "output",
+                "basis": "standard",
+                "band": "Text tokens"
+              }
+            ],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "api": {
+            "value": "Available through the Claude API at launch.",
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "capabilities": {
+            "value": ["reasoning", "coding", "tool-calling"],
+            "checked_on": "2026-12-26",
+            "refs": ["launch"]
+          },
+          "links": {
+            "value": {
+              "docs": "launch",
+              "try_it": "try"
+            },
+            "checked_on": "2026-12-26",
+            "refs": ["launch", "try"]
+          }
+        }
+      ]
+    }
+  ]
+}

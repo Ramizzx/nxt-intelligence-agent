@@ -18,13 +18,15 @@ Open [Today](http://localhost:3000). The demo includes 11 real, dated sample sto
 | Page                 | Reader experience                                                                                         |
 | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | Today                | One-, five-, or ten-minute briefing, audio, topic filters, and a completion state                         |
-| Explore and AI Radar | Finite search results, categories, dated releases, and a toggleable benchmark comparison                  |
+| Explore and AI Radar | Search stories, track sourced releases, compare models, and follow verified updates                       |
 | Story                | Five explanation sections in Simple, Professional, and Technical modes, source links, and related stories |
 | Ask NXT              | Questions and follow-ups grounded in edition evidence, with citations or an abstention                    |
 | Catch Me Up          | Personalized archive for the selected time window, with recommendation reasons and an unread option       |
 | Library and Settings | Local bookmarks, follows, default complexity, duration, interests, language and voice, and color theme    |
 
 AI Radar compares five models on GPQA Diamond and SWE-bench Verified using the August 7, 2025 GPT-5 launch report. The chart includes a score table and the reported test conditions. [OpenAI’s benchmark report](https://openai.com/index/introducing-gpt-5-for-developers/)
+
+The dedicated [Model Radar](http://localhost:3000/radar) also includes independently sourced evaluations, change history, and a watchlist. The demo contains dated profiles from OpenAI, Anthropic, Google, and Qwen. See the [Radar publishing guide](docs/MODEL_RADAR.md) to review and import live snapshots.
 
 Today and Catch Me Up use local interests, bookmarks, completed reading, and story feedback. Open **Why this story?** for the signals behind a recommendation, and use **More like this** or **Less like this** at the end of a story to give feedback. **Settings → Reset personalization** clears interests, feedback, and learned signals, so recommendations learn again from new activity. Today learns from completed stories in earlier editions to keep current-edition progress stable.
 

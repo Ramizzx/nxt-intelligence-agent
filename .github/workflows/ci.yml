@@ -31,6 +31,7 @@ jobs:
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
       - run: uv run --locked pytest
+      - run: uv run --locked python -m apps.worker.nxt_worker radar-validate packages/schemas/demo/radar.json
       - run: uv run --locked python -m apps.worker.nxt_worker ingest --once
       - run: docker compose config --quiet
 

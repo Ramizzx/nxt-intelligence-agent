@@ -51,6 +51,8 @@ Postgres stores published and draft story payloads in the private database schem
 
 Reader state includes saved and followed story slugs, edition-specific progress, and explicit display preferences. It stays in local browser storage and is never required to read an edition or consult its sources.
 
+AI Radar uses a separate catalog of reviewed release snapshots. Its versioned API serves per-field sources and verification dates. Candidate discovery reuses permitted primary feeds, and an operator publishes validated snapshots. Pricing and benchmark comparisons require matching units and methodology. Browser-local watchlists surface verified changes. [Model Radar operations](MODEL_RADAR.md)
+
 ## Reference documentation
 
 - [Next.js App Router installation](https://nextjs.org/docs/app/getting-started/installation)

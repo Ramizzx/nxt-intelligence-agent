@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { categories, readingModes, slugSchema, type Story } from "@nxt/schemas";
+import { categories, radarKeySchema, readingModes, slugSchema, type Story } from "@nxt/schemas";
 import { z } from "zod";
 
 export const storeKey = "nxt-reader-v1";
@@ -42,6 +42,16 @@ const prefsSchema = z.object({
   followed: z.array(slugSchema).catch([]),
   read: reading.catch({}),
   personalization: personalizationSchema,
+  radarWatch: z
+    .array(
+      z.object({
+        id: radarKeySchema,
+        acknowledged: z.iso.date(),
+        name: z.string().min(1).max(640),
+      }),
+    )
+    .max(100)
+    .catch([]),
 });
 
 export type Preferences = z.infer<typeof prefsSchema>;
@@ -176,4 +186,20 @@ export function resetPersonalization() {
     interests: [],
     personalization: { topics: [], feedback: [], sinceReset: { bookmarks: [], read: {} } },
   });
+}
+
+export function toggleRadarWatch(id: string, name: string, acknowledged: string) {
+  updateReader(({ radarWatch }) => ({
+    radarWatch: radarWatch.some((item) => item.id === id)
+      ? radarWatch.filter((item) => item.id !== id)
+      : [{ id, name, acknowledged }, ...radarWatch].slice(0, 100),
+  }));
+}
+
+export function acknowledgeRadarUpdates(id: string, date: string) {
+  updateReader(({ radarWatch }) => ({
+    radarWatch: radarWatch.map((item) =>
+      item.id === id && item.acknowledged < date ? { ...item, acknowledged: date } : item,
+    ),
+  }));
 }

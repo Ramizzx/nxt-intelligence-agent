@@ -1,0 +1,323 @@
+.radar-section {
+  min-width: 0;
+  margin-top: clamp(24px, 4vw, 42px);
+}
+.radar-section > h2,
+.radar-section > h3 {
+  margin-bottom: 0.65rem;
+}
+.radar-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+.radar-demo-note {
+  display: block;
+  width: fit-content;
+  margin-bottom: 1.25rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.radar-tabs {
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.radar-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+}
+.radar-compare-picker {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.radar-control {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.radar-control select {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  border: 1px solid var(--strong-line);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.5rem;
+  font-weight: 500;
+}
+.radar-release-grid,
+.radar-hype-grid,
+.radar-eval-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.radar-release,
+.radar-panel {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.radar-release {
+  display: flex;
+  flex-direction: column;
+  gap: 0.46rem;
+}
+.radar-release h3 a,
+.radar-back,
+.radar-inline-link {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+.radar-release h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.radar-release-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+.radar-kicker {
+  color: var(--accent-ink);
+  letter-spacing: 0.045em;
+  font-size: 0.76rem;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.radar-muted,
+.radar-unknown,
+.radar-empty-note {
+  color: var(--muted);
+}
+.radar-empty-note {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+}
+.radar-release-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin-bottom: 0.45rem;
+}
+.radar-release-tags span {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.13rem 0.34rem;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.radar-profile-actions,
+.radar-actions,
+.radar-release-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.radar-release-actions {
+  margin-top: auto;
+}
+.radar-release-actions .button[aria-pressed="true"],
+.radar-watch-button[aria-pressed="true"] {
+  background: var(--accent-surface);
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+}
+.radar-timeline,
+.radar-watch-list,
+.radar-history,
+.radar-plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.radar-watch-list,
+.radar-history {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.7rem;
+}
+.radar-timeline li {
+  display: grid;
+  grid-template-columns: minmax(7.25rem, 1fr) 3fr;
+  gap: 0.8rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.radar-timeline time {
+  color: var(--muted);
+}
+.radar-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 0.8rem;
+  background: var(--accent-surface);
+  color: var(--accent-ink);
+  border-radius: 7px;
+}
+.radar-notice > div {
+  flex: 1 1 12rem;
+}
+.radar-back {
+  margin-bottom: 1.1rem;
+}
+.radar-inline-link {
+  margin-top: 0.7rem;
+}
+.radar-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.4rem;
+  margin: 0;
+}
+.radar-spec-grid > div {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.radar-spec-grid dt,
+.radar-diff dt {
+  font-weight: 650;
+}
+.radar-spec-grid dd,
+.radar-diff dd {
+  margin: 0.25rem 0 0;
+  color: var(--ink);
+}
+.radar-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.55rem;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.radar-evidence a {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+.radar-score {
+  display: block;
+  font-size: 1.5rem;
+  margin-top: 0.35rem;
+}
+.radar-panel h3 + p,
+.radar-panel h3 + ul,
+.radar-plain-list li + li {
+  margin-top: 0.4rem;
+}
+.radar-diff {
+  margin: 0.55rem 0 0;
+}
+.radar-diff > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem 0.8rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+.radar-diff dt {
+  grid-column: 1 / -1;
+}
+.radar-diff dd > span:first-child {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-bottom: 0.25rem;
+}
+.radar-table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.8rem;
+}
+.radar-table caption {
+  text-align: start;
+  font-weight: 650;
+  margin-bottom: 0.4rem;
+}
+.radar-table td,
+.radar-table th {
+  border-top: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  padding: 0.55rem 0.4rem;
+  overflow-wrap: anywhere;
+}
+.radar-table thead th {
+  background: var(--surface);
+}
+.radar-table th:first-child {
+  width: 29%;
+}
+.radar-table th small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+.radar-coverage {
+  border-top: 1px solid var(--line);
+  margin-top: clamp(28px, 5vw, 56px);
+  padding-top: clamp(20px, 3vw, 32px);
+}
+.radar-loading {
+  display: grid;
+  gap: 1rem;
+  padding-top: 2rem;
+}
+.radar-loading > span[aria-hidden] {
+  background: var(--surface);
+  height: 4rem;
+  border-radius: 8px;
+}
+
+@media (max-width: 1020px) {
+  .radar-release-grid,
+  .radar-hype-grid,
+  .radar-eval-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 580px) {
+  .radar-controls,
+  .radar-release-grid,
+  .radar-hype-grid,
+  .radar-eval-grid,
+  .radar-spec-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .radar-table {
+    font-size: 0.84rem;
+  }
+  .radar-timeline li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}

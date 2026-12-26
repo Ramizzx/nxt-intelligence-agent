@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from uuid import UUID
 
 import httpx
@@ -13,6 +14,8 @@ from agents.intelligence.config import IntelligenceSettings
 from agents.intelligence.model import build_models
 from agents.intelligence.research import Research
 from agents.intelligence.schemas import ReviewDecision
+from apps.api.nxt_api.radar_models import RadarCatalog
+from apps.api.nxt_api.radar_store import RadarStore
 from apps.api.nxt_api.repository import PostgresRepository, load_demo, select
 from apps.api.nxt_api.settings import Settings
 
@@ -28,6 +31,17 @@ logger = logging.getLogger("nxt.worker")
 
 
 async def run(args: argparse.Namespace, settings: Settings) -> int:
+    if args.command in {"radar-validate", "radar-publish"}:
+        try:
+            if args.snapshot.stat().st_size > 8_000_000:
+                raise ValueError("Snapshot file exceeds 8 MB")
+            manifest = RadarCatalog.model_validate_json(args.snapshot.read_bytes())
+            if args.command == "radar-validate":
+                logger.info("Validated %d Radar entries", len(manifest.entries))
+                return 0
+        except (OSError, ValueError) as error:
+            logger.error("%s", error)
+            return 2
     if settings.mode == "demo":
         if args.command not in {"ingest", "schedule"}:
             logger.error("This command requires live mode")
@@ -38,6 +52,18 @@ async def run(args: argparse.Namespace, settings: Settings) -> int:
         raise RuntimeError("Live mode requires a database")
     database = PostgresRepository(settings.database_url.get_secret_value())
     async with database.pool:
+        if args.command == "radar-publish":
+            try:
+                created = await RadarStore(database.pool).publish(manifest)
+            except ValueError as error:
+                logger.error("%s", error)
+                return 2
+            logger.info("Published %d new verified Radar snapshots", created)
+            return 0
+        if args.command == "radar-candidates":
+            candidates = await RadarStore(database.pool).candidates()
+            print(json.dumps(candidates, indent=2, ensure_ascii=False, default=str))
+            return 0
         if args.command == "review":
             drafts = await database.drafts(args.slug)
             print(
@@ -198,6 +224,12 @@ def main() -> None:
     )
     decision.add_argument("run_id", type=UUID)
     decision.add_argument("action", choices=("withhold", "use_verified"))
+    commands.add_parser("radar-candidates", help="List primary ingestion evidence for Radar review")
+    for name, help_text in [
+        ("radar-validate", "Validate an extracted Radar snapshot file"),
+        ("radar-publish", "Publish a reviewed live Radar snapshot file"),
+    ]:
+        commands.add_parser(name, help=help_text).add_argument("snapshot", type=Path)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
