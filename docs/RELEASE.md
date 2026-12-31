@@ -30,7 +30,7 @@ The sample edition represents August 8, 2025. It uses a finite English catalog a
 
 ### Hosted Supabase migration history
 
-The hosted project applied the six checked-in schema migrations and the runtime-role SQL through the Supabase management API. Its migration ledger assigns versions at application time. Use the hosted version and stored name when staging already-applied migrations for this project in the CLI. Fresh databases use the checked-in file versions. [Supabase migration workflow](DEPLOYMENT.md#supabase-schema-and-access)
+The hosted project applied the six checked-in schema migrations, runtime-role SQL, and service identities through the Supabase management API. Its migration ledger assigns versions at application time. Use the hosted version and stored name when staging already-applied migrations for this project in the CLI. Fresh databases use the checked-in file versions. [Supabase migration workflow](DEPLOYMENT.md#supabase-schema-and-access)
 
 | Hosted version   | Stored migration name                      |
 | ---------------- | ------------------------------------------ |
@@ -41,6 +41,7 @@ The hosted project applied the six checked-in schema migrations and the runtime-
 | `20261231055233` | `nxt_20261226100722_ask_intelligence`      |
 | `20261231055240` | `nxt_20261226140700_reader_privacy`        |
 | `20261231055251` | `nxt_production_roles`                     |
+| `20261231081700` | `nxt_prepare_scoped_service_identities`    |
 
 ## Publish a new copy
 
