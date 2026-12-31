@@ -14,7 +14,7 @@ Technology news moves faster than most people can follow. The same announcement 
 | **Ask NXT**                                                                                                             | **Story on mobile**                                                                                                                                 |
 | ![Ask NXT answers a question about gpt-oss and displays its original sources](docs/screenshots/ask.jpg)                 | <img src="docs/screenshots/story-mobile.jpg" width="300" alt="Mobile story with a sourced headline, reading level controls, and bottom navigation"> |
 
-Screenshots are from the running application using its dated demo edition. [Try the live demo](https://nxt-intelligence-agent.vercel.app/) or read the [release report](docs/RELEASE.md).
+Screenshots are from the running application using its dated demo edition. [Try the credential-free demo](https://nxt-intelligence-agent.vercel.app/), [open the live-data reader](https://nxt-intelligence-live.vercel.app/), or read the [release report](docs/RELEASE.md).
 
 - **Today** offers one-, five-, and ten-minute briefings, recommendation reasons, local reading progress, and optional on-device audio. **Catch Me Up** shows a deduplicated, chronological archive filtered by time, company, or technology.
 - **Explore and AI Radar** index verified stories and model releases. Radar compares like-for-like metrics and tracks specs, source dates, pricing, and historical changes.
