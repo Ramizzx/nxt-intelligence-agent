@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.vercel/
 out/
 .tools/
 .pnpm-store/
@@ -17,5 +18,6 @@ __pycache__/
 coverage/
 playwright-report/
 test-results/
+/readiness-results.json
 *.log
 .DS_Store

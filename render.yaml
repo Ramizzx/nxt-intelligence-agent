@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: nxt-intelligence-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: NXT_MODE
+        value: live
+      - key: NXT_DATABASE_URL
+        sync: false
+      - key: NXT_SUPABASE_URL
+        sync: false
+      - key: NXT_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: NXT_INGEST_ADMIN_TOKEN
+        sync: false
+  - type: worker
+    name: nxt-intelligence-worker
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    dockerCommand: python -m apps.worker.nxt_worker schedule
+    envVars:
+      - key: NXT_MODE
+        value: live
+      - key: NXT_DATABASE_URL
+        sync: false
+      - key: NXT_SOURCES
+        sync: false
