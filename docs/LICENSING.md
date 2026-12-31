@@ -1,0 +1,11 @@
+# Licensing and asset provenance
+
+The [MIT license](../LICENSE) covers original NXT project code and documentation. Dependency, font, and third-party media terms remain with their respective works. This is a source release. Python packages, npm packages, browsers, and base container images are obtained separately through their respective distribution channels.
+
+The release review inventoried license metadata from 62 installed, locked Python distributions and 404 installed npm packages on Windows. The inventories include permissive terms such as MIT, BSD, Apache-2.0 and ISC, along with file- or library-specific terms. Notable packages include certifi and axe-core under MPL-2.0, psycopg components under LGPL-3.0, and the platform-specific sharp binary with Apache and LGPL terms. Meteorjson lists its applicable MPL, Apache, and MIT license files. Platform-specific packages may vary. Preserve their upstream notices and corresponding-source obligations as applicable if redistributing bundled binaries or container images. [Python lockfile](../uv.lock), [pnpm lockfile](../pnpm-lock.yaml)
+
+The web build uses Geist under the SIL Open Font License 1.1. [Geist license distributed with the site](../apps/web/public/licenses/geist-OFL.txt)
+
+The eight WebP editorial covers were produced for NXT with ImageGen and are identified as illustrations in the catalog. The one third-party image is the TWA 7 observation, credited **ESA/Webb, NASA, CSA, A.M. Lagrange, M. Zamani (ESA/Webb)**. It is reused under CC BY 4.0, with its source, license, and credit displayed alongside it. The release screenshots show the running demo using generated cover art and an NXT-rendered chart based on cited published numeric results. [Artwork inventory](ARTWORK.md), [ESA/Webb original](https://esawebb.org/images/weic2512/), [ESA/Webb reuse terms](https://esawebb.org/copyright/)
+
+Demo intelligence consists of original summaries, attributed facts, and links. Provider names and release labels identify the referenced products. Publisher article text, the user's design reference images, model weights, and authentication records are outside the release tree. Keep additional content out of the public repository unless its permitted scope and attribution are documented. [Publisher access and reuse review](INGESTION.md)
