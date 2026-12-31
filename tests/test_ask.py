@@ -1,15 +1,25 @@
 import asyncio
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from uuid import uuid4
 
 import httpx
 from fastapi.testclient import TestClient
 
+from agents.editorial.ask_tools import plan_question
 from apps.api.nxt_api.ask_storage import AskIndex
 from apps.api.nxt_api.main import create_app
 from apps.api.nxt_api.repository import PostgresRepository, load_demo
 from apps.api.nxt_api.settings import Settings
+
+
+def test_source_url_does_not_supply_intent_or_date_keywords():
+    today = date(2026, 8, 9)
+    release = "https://example.test/project/releases/tag/yesterday"
+    plan = plan_question(f"What shipped? {release}", today, [])
+    assert plan.intent == "story" and plan.since == date.min and plan.until == today
+    paper = plan_question("Explain https://arxiv.org/abs/2508.00001", today, [])
+    assert paper.intent == "research" and paper.kind == "Research"
 
 
 def test_ask_records_validate_stream_and_compared_measurements():
@@ -117,7 +127,9 @@ def test_live_ask_hybrid_retrieval_and_account_isolation(migrated_database):
                 "title": "Fixture glasswing processor",
                 "tags": ["glasswing", "processor"],
                 "sources": [
-                    demo.sources[0].model_copy(update={"url": f"https://example.test/ask/{nonce}"})
+                    demo.sources[0].model_copy(
+                        update={"url": f"https://example.test/releases/tag/{nonce}"}
+                    )
                 ],
                 "evidence": None,
                 "visual": None,
@@ -229,6 +241,13 @@ def test_live_ask_hybrid_retrieval_and_account_isolation(migrated_database):
                     )
                     assert follow_up.json()["matched_story"] == story.slug
                     assert len((await client.get(foreign, headers=headers)).json()["turns"]) == 2
+                    by_source = await client.post(
+                        "/v1/ask",
+                        headers=headers,
+                        json={"question": f"What shipped? {story.sources[0].url}"},
+                    )
+                    assert by_source.json()["matched_story"] == story.slug
+                    assert by_source.json()["citations"][0]["url"] == story.sources[0].url
                     sync = await client.put(
                         "/v1/ask/bookmarks", headers=headers, json={"slugs": [story.slug]}
                     )

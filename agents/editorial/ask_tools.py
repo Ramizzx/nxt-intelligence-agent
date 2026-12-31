@@ -39,6 +39,8 @@ INJECTION = re.compile(
 )
 WINDOW = re.compile(r"\b(?:last|past|previous)\s+(\d{1,3})\s+(day|week)s?\b")
 PRONOUN = re.compile(r"\b(it|its|this|that|they|their|them|those|both)\b")
+SOURCE_URL = re.compile(r"https://[^\s<>\"']{4,2000}", re.I)
+RESEARCH_URL = re.compile(r"https://(?:(?:www|export)\.)?(?:arxiv\.org|doi\.org)/", re.I)
 LEXICAL_FILL = set(
     "gauge give explain paper research simply summarise summarize learn skills happened important release releases released model models month last days week weeks today news recent period updates startup tools bookmark bookmarks saved reading list".split()
 )
@@ -54,7 +56,7 @@ class Plan:
 
 
 def plan_question(question: str, today: date, model_ids: list[str]) -> Plan:
-    text = question.casefold()
+    text = SOURCE_URL.sub(" ", question).casefold()
     since, until = date.min, today
     window = WINDOW.search(text)
     if window:
@@ -85,7 +87,9 @@ def plan_question(question: str, today: date, model_ids: list[str]) -> Plan:
         r"\b(tools?|recommend|help)\b", text
     ):
         return Plan("startup", since, until)
-    if re.search(r"\b(paper|research study|arxiv|doi\.org)\b", text):
+    if re.search(r"\b(paper|research study|arxiv|doi\.org)\b", text) or any(
+        RESEARCH_URL.match(url) for url in SOURCE_URL.findall(question)
+    ):
         return Plan("research", since, until, None, "Research")
     if re.search(r"\b(models?|releases?)\b", text) and re.search(
         r"\b(released|releases|new|latest|this month|last month)\b", text
@@ -233,8 +237,7 @@ class AskTools:
         self.reranker = reranker
 
     async def search_stories(self, question: str, plan: Plan, context: str | None) -> list[Story]:
-        keywords = sorted(terms(question) - LEXICAL_FILL)[:16]
-        url = re.search(r"https://[^\s<>\"']{4,2000}", question)
+        url = SOURCE_URL.search(question)
         exact_url = url[0].rstrip(".,);") if url else None
         if not self.index:
             candidates = [
@@ -251,6 +254,9 @@ class AskTools:
                     if any(source.url == exact_url for source in story.sources)
                 ]
             return relevant(question, candidates, context)
+        if exact_url:
+            return await self.index.by_url(exact_url, plan.since, plan.until, plan.kind)
+        keywords = sorted(terms(question) - LEXICAL_FILL)[:16]
         vector, space = vector_for(" ".join(keywords)), None
         if self.embedder and keywords:
             try:
@@ -260,9 +266,6 @@ class AskTools:
             except (TimeoutError, IngestFailure):
                 pass
         query = " OR ".join(f'"{word}"' for word in keywords)
-        if exact_url:
-            rows = await self.index.by_url(exact_url, plan.since, plan.until, plan.kind)
-            return rows[:3]
         if not keywords and context:
             prior = await self.repository.get(context)
             return [prior] if prior and (not plan.kind or prior.kind == plan.kind) else []
@@ -647,7 +650,11 @@ def story_answer(
     if plan.intent == "timeline":
         passages = get_story_timeline(story, ledger, demo)
     else:
-        section = "how" if plan.intent == "research" else section_for(request.question)
+        section = (
+            "how"
+            if plan.intent == "research"
+            else section_for(SOURCE_URL.sub(" ", request.question))
+        )
         level = "simple" if plan.intent == "research" else request.mode
         passages = [
             Passage(
