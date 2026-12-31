@@ -1,0 +1,87 @@
+name: NXT free ingestion
+
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nxt-free-ingestion
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    if: github.ref == 'refs/heads/main' && vars.NXT_FREE_INGESTION_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NXT_MODE: live
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.14.0"
+          enable-cache: false
+      - run: uv sync --locked --no-dev
+      - name: Run due ingestion and find an eligible cluster
+        id: ingestion
+        env:
+          NXT_DATABASE_URL: ${{ secrets.NXT_WORKER_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          export NXT_SOURCES="$(cat deploy/free/sources.json)"
+          uv run --locked --no-dev python -m apps.worker.nxt_worker schedule --once
+          cluster="$(uv run --locked --no-dev python -m apps.worker.nxt_worker workflow-next)"
+          if [[ -n "$cluster" && ! "$cluster" =~ ^[0-9]+$ ]]; then exit 1; fi
+          printf 'cluster=%s\n' "$cluster" >> "$GITHUB_OUTPUT"
+      - name: Fetch pinned CPU inference artifacts
+        if: steps.ingestion.outputs.cluster != ''
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/nxt-llama"
+          curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 180 \
+            'https://github.com/ggml-org/llama.cpp/releases/download/b13852/llama-b13852-bin-ubuntu-x64.tar.gz' \
+            -o "$RUNNER_TEMP/nxt-llama.tar.gz"
+          curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 600 \
+            'https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf' \
+            -o "$RUNNER_TEMP/nxt-model.gguf"
+          printf '%s  %s\n' \
+            '62927c0cfcea705df8f2186c2ccf180957b825a90ab811f158c3c24f7a341894' "$RUNNER_TEMP/nxt-llama.tar.gz" \
+            '7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5' "$RUNNER_TEMP/nxt-model.gguf" \
+            | sha256sum --check
+          tar -xf "$RUNNER_TEMP/nxt-llama.tar.gz" -C "$RUNNER_TEMP/nxt-llama"
+      - name: Generate one draft for editorial review
+        if: steps.ingestion.outputs.cluster != ''
+        env:
+          NXT_DATABASE_URL: ${{ secrets.NXT_WORKER_DATABASE_URL }}
+          NXT_CLUSTER_ID: ${{ steps.ingestion.outputs.cluster }}
+          NXT_LLM_PROVIDER: loopback-compatible
+          NXT_LLM_BASE_URL: http://127.0.0.1:8087/v1
+          NXT_LLM_API_KEY: loopback
+          NXT_LLM_MODEL: nxt-local-qwen
+          NXT_INTELLIGENCE_CALL_TIMEOUT_SECONDS: "120"
+          NXT_INTELLIGENCE_RUN_TIMEOUT_SECONDS: "720"
+        run: |
+          set -euo pipefail
+          [[ "$NXT_CLUSTER_ID" =~ ^[0-9]+$ ]]
+          server="$(find "$RUNNER_TEMP/nxt-llama" -type f -name llama-server -print -quit)"
+          test -x "$server"
+          env -u NXT_DATABASE_URL "$server" --model "$RUNNER_TEMP/nxt-model.gguf" \
+            --host 127.0.0.1 --port 8087 --alias nxt-local-qwen --threads 4 --parallel 1 \
+            --ctx-size 8192 --n-gpu-layers 0 --reasoning off --temp 0.2 --seed 2905 \
+            > "$RUNNER_TEMP/nxt-model.log" 2>&1 &
+          model_pid=$!
+          trap 'kill "$model_pid" 2>/dev/null || true' EXIT
+          for ((attempt = 0; attempt < 60; attempt++)); do
+            if curl --silent --fail --max-time 2 http://127.0.0.1:8087/health >/dev/null; then break; fi
+            if ! kill -0 "$model_pid" 2>/dev/null; then echo 'The local inference process exited.' >&2; exit 1; fi
+            sleep 1
+          done
+          curl --silent --fail --max-time 2 http://127.0.0.1:8087/health >/dev/null
+          export NXT_SOURCES="$(cat deploy/free/sources.json)"
+          uv run --locked --no-dev python -m apps.worker.nxt_worker workflow-run "$NXT_CLUSTER_ID"

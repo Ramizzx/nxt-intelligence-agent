@@ -44,6 +44,8 @@ class CompatibleProvider:
         key: SecretStr,
         output_format: Literal["json_schema", "json_object"],
         prices: tuple[float, float] | None,
+        *,
+        loopback: bool = False,
     ):
         self.client = client
         self.url = base_url.rstrip("/") + "/chat/completions"
@@ -51,13 +53,16 @@ class CompatibleProvider:
         self.key = key
         self.output_format = output_format
         self.prices = prices
+        self.loopback = loopback
 
     async def generate(
         self, instruction: str, data: str, schema: type[BaseModel], max_tokens: int
     ) -> ModelReply:
         definition = schema.model_json_schema()
         response_format: dict = {"type": self.output_format}
-        if self.output_format == "json_schema":
+        if self.loopback:
+            response_format = {"type": "json_object", "schema": definition}
+        elif self.output_format == "json_schema":
             response_format["json_schema"] = {
                 "name": schema.__name__,
                 "strict": True,
@@ -65,13 +70,15 @@ class CompatibleProvider:
             }
         else:
             instruction += "\nJSON schema: " + json.dumps(definition)
+        token_field = "max_tokens" if self.loopback else "max_completion_tokens"
         response = await self.client.post(
             self.url,
             headers={"Authorization": f"Bearer {self.key.get_secret_value()}"},
             follow_redirects=False,
+            timeout=httpx.Timeout(120, connect=5) if self.loopback else httpx.USE_CLIENT_DEFAULT,
             json={
                 "model": self.model,
-                "max_completion_tokens": max_tokens,
+                token_field: max_tokens,
                 "response_format": response_format,
                 "messages": [
                     {"role": "system", "content": instruction},
@@ -186,11 +193,7 @@ def build_models(
             config.fallback_output_format,
             prices(config.fallback_input_usd_per_million, config.fallback_output_usd_per_million),
         )
-    if (
-        settings.llm_provider != "openai-compatible"
-        or not settings.llm_model
-        or not settings.llm_api_key
-    ):
+    if settings.llm_provider == "extractive" or not settings.llm_model or not settings.llm_api_key:
         return None
     primary = CompatibleProvider(
         client,
@@ -199,5 +202,6 @@ def build_models(
         settings.llm_api_key,
         config.output_format,
         prices(config.input_usd_per_million, config.output_usd_per_million),
+        loopback=settings.llm_provider == "loopback-compatible",
     )
     return EditorialModels(config, primary, fallback)

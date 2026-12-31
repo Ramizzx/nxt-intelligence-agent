@@ -66,3 +66,20 @@ def test_environment_validation_requires_database_and_provider_credentials():
             database_url="postgresql://localhost/nxt",
             _env_file=None,
         )
+
+
+@pytest.mark.parametrize(
+    "address",
+    ["http://localhost:8087/v1", "http://127.0.0.1:80/v1", "http://example.com:8087/v1"],
+)
+def test_local_editorial_provider_rejects_network_endpoints(address):
+    with pytest.raises(ValidationError, match="loopback"):
+        Settings(
+            mode="live",
+            database_url="postgresql://localhost/nxt",
+            llm_provider="loopback-compatible",
+            llm_base_url=address,
+            llm_api_key="local-test",
+            llm_model="local-test",
+            _env_file=None,
+        )

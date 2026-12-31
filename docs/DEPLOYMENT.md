@@ -1,6 +1,13 @@
 # Deployment
 
-NXT can host the reader on Vercel with the bundled edition. A live deployment adds the FastAPI Docker service, the continuously running Docker worker, and a dedicated Supabase database and Auth project. See the [release report](RELEASE.md) for the verified deployment state.
+NXT can host the reader on Vercel with the bundled edition. The free live profile uses Vercel Hobby for FastAPI, a standard runner in the public GitHub repository for scheduled ingestion, and the existing Supabase Free database and Auth project. See the [release report](RELEASE.md) for verified deployment status.
+
+## Free live profile
+
+- Deploy `app.py` from the repository root in a separate Vercel FastAPI project. Set `NXT_MODE=live`, `NXT_DATABASE_POOL_SIZE=1`, the API identity’s transaction-pooler `NXT_DATABASE_URL`, `NXT_SUPABASE_URL`, and `NXT_SUPABASE_PUBLISHABLE_KEY` in the production environment. Ask uses its evidence-extractive provider by default. [Vercel FastAPI](https://vercel.com/docs/frameworks/backend/fastapi), [Supabase shared pooler](https://supabase.com/docs/guides/database/connecting-to-postgres)
+- Store the worker identity’s session-pooler URL as the GitHub Actions secret `NXT_WORKER_DATABASE_URL`. Both connection strings use `sslmode=verify-full` and `sslrootcert=deploy/free/supabase-root-2021.crt`. This is the public CA Supabase documents for the shared pooler. [Supabase trust root](https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration/database-token-access-for-trusted-partners#step-4-connect)
+- Set the repository variable `NXT_FREE_INGESTION_ENABLED=true` after credentials are in place. [The workflow](../.github/workflows/free-ingestion.yml) runs daily at 04:37 UTC and also supports manual dispatch. It fetches only due sources and processes at most one new eligible cluster per invocation. GitHub schedules can be delayed and may be disabled after 60 days of repository inactivity. [GitHub schedule behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+- Review [the configured source](../deploy/free/sources.json) before expanding coverage. When a new eligible item arrives, the job checks the published SHA-256 digests of the CPU inference runtime and model weights. It runs the model bound to IPv4 loopback with no provider key. Drafts still require editorial publication. [Qwen model](https://huggingface.co/Qwen/Qwen3-4B-GGUF), [llama.cpp build](https://github.com/ggml-org/llama.cpp/releases/tag/b13852)
 
 ## Vercel reader
 

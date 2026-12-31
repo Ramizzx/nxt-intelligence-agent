@@ -33,7 +33,8 @@ class Settings(BaseSettings):
 
     mode: Literal["demo", "live"] = "demo"
     database_url: SecretStr | None = None
-    llm_provider: Literal["extractive", "openai-compatible"] = "extractive"
+    database_pool_size: int = Field(default=5, ge=1, le=20)
+    llm_provider: Literal["extractive", "openai-compatible", "loopback-compatible"] = "extractive"
     llm_base_url: str = "https://api.openai.com/v1"
     llm_api_key: SecretStr | None = None
     llm_model: str | None = None
@@ -90,8 +91,24 @@ class Settings(BaseSettings):
                 "postgresql",
             }:
                 raise ValueError("NXT_DATABASE_URL must be a PostgreSQL connection URL")
-        if self.mode == "live" and self.llm_provider == "openai-compatible":
-            https_url(self.llm_base_url)
+        if self.mode == "live" and self.llm_provider != "extractive":
             if not self.llm_model or not self.llm_api_key:
                 raise ValueError("NXT_LLM_MODEL and NXT_LLM_API_KEY are required for this provider")
+            if self.llm_provider == "openai-compatible":
+                https_url(self.llm_base_url)
+            else:
+                endpoint = urlsplit(self.llm_base_url)
+                if (
+                    endpoint.scheme != "http"
+                    or endpoint.hostname != "127.0.0.1"
+                    or endpoint.port is None
+                    or endpoint.port < 1024
+                    or endpoint.netloc != f"127.0.0.1:{endpoint.port}"
+                    or endpoint.path.rstrip("/") != "/v1"
+                    or endpoint.query
+                    or endpoint.fragment
+                ):
+                    raise ValueError(
+                        "Use an explicit IPv4 loopback HTTP port and /v1 for local inference"
+                    )
         return self

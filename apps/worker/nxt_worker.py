@@ -98,6 +98,11 @@ async def run(args: argparse.Namespace, settings: Settings) -> int:
                 return 1
             print(json.dumps(record, ensure_ascii=False, indent=2, default=str))
             return 0
+        if args.command == "workflow-next":
+            cluster_id = await IntelligenceStore(database.pool).next_unprocessed_cluster()
+            if cluster_id is not None:
+                print(cluster_id)
+            return 0
         if settings.feeds:
             logger.error("Move legacy NXT_FEEDS into NXT_SOURCES with a recorded source permission")
             return 2
@@ -176,7 +181,7 @@ async def execute_ingestion(
 
 @asynccontextmanager
 async def open_workflow(settings, ingestion, store, client, http):
-    if settings.llm_provider != "openai-compatible":
+    if settings.llm_provider == "extractive":
         yield None
         return
     config = IntelligenceSettings()
@@ -269,6 +274,7 @@ def main() -> None:
     commands.add_parser("workflow-show", help="Inspect a private intelligence run").add_argument(
         "run_id", type=UUID
     )
+    commands.add_parser("workflow-next", help="Print the next unprocessed eligible cluster ID")
     decision = commands.add_parser(
         "workflow-decide", help="Resolve an interrupted intelligence run"
     )

@@ -67,12 +67,12 @@ async def insert_draft(conn: AsyncConnection, story: Story, excerpt: str) -> boo
 
 
 class PostgresRepository:
-    def __init__(self, dsn: str):
+    def __init__(self, dsn: str, *, max_size: int = 5):
         self.pool = AsyncConnectionPool(
             dsn,
             open=False,
             min_size=1,
-            max_size=5,
+            max_size=max_size,
             timeout=8,
             kwargs={"connect_timeout": 5, "prepare_threshold": None},
         )

@@ -37,7 +37,9 @@ def create_app(
     settings = settings or Settings()
     telemetry = TraceExporter(settings, "nxt-api")
     database = (
-        PostgresRepository(settings.database_url.get_secret_value())
+        PostgresRepository(
+            settings.database_url.get_secret_value(), max_size=settings.database_pool_size
+        )
         if settings.mode == "live" and settings.database_url
         else None
     )

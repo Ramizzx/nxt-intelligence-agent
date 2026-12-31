@@ -117,6 +117,24 @@ class IntelligenceStore:
             for row in entries
         ]
 
+    async def next_unprocessed_cluster(self) -> int | None:
+        async with self.pool.connection() as conn:
+            rows = await select(
+                conn,
+                """
+                select c.id from nxt.story_clusters c
+                join nxt.articles a on a.id = c.lead_article_id
+                join nxt.ingestion_sources s on s.id = a.source_id
+                where s.enabled and a.model_allowed and length(a.excerpt) >= 40
+                  and s.permission ->> 'allow_model_processing' = 'true'
+                  and s.permission ->> 'content' in ('excerpt', 'article_excerpt')
+                  and not exists (select 1 from nxt.intelligence_runs r where r.cluster_id = c.id)
+                  and not exists (select 1 from nxt.stories st where st.canonical_url = a.canonical_url)
+                order by a.published_at desc, c.id desc limit 1
+                """,
+            )
+        return rows[0]["id"] if rows else None
+
     async def latest(self, cluster_id: int) -> dict | None:
         async with self.pool.connection() as conn:
             rows = await select(
