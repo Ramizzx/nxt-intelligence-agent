@@ -20,15 +20,15 @@ See [executed checks and audit results](PRODUCTION_READINESS.md), [benchmark res
 
 | Target                          | Status                                                                                                                                                 |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| GitHub `nxt-intelligence-agent` | Local release and annotated tag. GitHub publication requires reauthentication. The repository has no Git origin.                                       |
+| GitHub `nxt-intelligence-agent` | [Public GitHub repository](https://github.com/Ramizzx/nxt-intelligence-agent). The annotated release packages the source and its verification notes.   |
 | Vercel reader                   | [Public credential-free demo](https://nxt-intelligence-agent.vercel.app/) verified. Frontend source from `d12e58f`.                                    |
 | API, worker, and Supabase       | Local integration and security checks passed. Hosted database, authentication, and the live editorial loop require a dedicated production environment. |
 
 The sample edition represents August 8, 2025. It uses a finite English catalog and deterministic answers. Live deployment requires an authorized source, operating credentials, and editorial review. Provider billing, production-scale throughput, and ongoing data retention remain deployment concerns. [Deployment and verification](DEPLOYMENT.md)
 
-## Publish from the local repository
+## Publish a new copy
 
-After reviewing the candidate, run the commands below from the repository root in a shell with GitHub CLI. Use the GitHub account intended to own the public repository. `--verify-tag` requires the annotated local `v0.1.0` tag to be pushed first.
+Run the commands below from a reviewed release checkout without an origin remote. Use the GitHub account intended to own the new public repository. `--verify-tag` requires the annotated local `v0.1.0` tag to be pushed first.
 
 ```sh
 gh auth login --hostname github.com --git-protocol https --web
