@@ -19,7 +19,14 @@ from apps.worker.ingestion.config import IngestionSettings
 from apps.worker.ingestion.embedding import CompatibleEmbedder
 
 from .ask_auth import AskAuth, AuthSession, Login, RefreshSession
-from .ask_storage import AskIndex, AskStorage, Conversation, ConversationSummary, Turn
+from .ask_storage import (
+    AccountExport,
+    AskIndex,
+    AskStorage,
+    Conversation,
+    ConversationSummary,
+    Turn,
+)
 from .models import AskRequest, AskResponse
 from .providers import get_provider
 from .radar_store import RadarStore
@@ -103,12 +110,18 @@ def ask_router(
     async def account(credentials: Credential):
         if storage is None:
             return None
-        return await auth.account(credentials.credentials if credentials else None)
+        return await private_owner(credentials)
 
-    async def private_owner(credentials: Credential) -> UUID:
+    async def authenticated_owner(credentials: Credential) -> UUID:
         if storage is None:
             raise HTTPException(404, "Private conversations are available in live mode")
         return await auth.account(credentials.credentials if credentials else None)
+
+    async def private_owner(credentials: Credential) -> UUID:
+        owner = await authenticated_owner(credentials)
+        if storage and await storage.is_closing(owner):
+            raise HTTPException(410, "Account deletion is pending")
+        return owner
 
     async def prepare(body: AskRequest, owner: UUID | None):
         turn_id = body.turn_id or uuid4()
@@ -251,7 +264,54 @@ def ask_router(
     async def bookmarks(request: Request, owner: Annotated[UUID, Depends(private_owner)]):
         assert storage
         body = await read_input(request, BookmarkSync, maximum=64_000)
-        return {"synced": await storage.replace_bookmarks(owner, body.slugs)}
+        synced = await storage.replace_bookmarks(owner, body.slugs)
+        if synced is None:
+            raise HTTPException(410, "Account deletion is pending")
+        return {"synced": synced}
+
+    @api.get("/account", summary="Check the current account’s privacy controls")
+    async def account_status(
+        owner: Annotated[UUID, Depends(authenticated_owner)], response: Response
+    ):
+        assert storage
+        response.headers["Cache-Control"] = "private, no-store"
+        return {
+            "deletion_available": auth.admin_key is not None,
+            "pending": await storage.is_closing(owner),
+        }
+
+    @api.get("/account/export", summary="Export the authenticated account’s data")
+    async def account_export(
+        owner: Annotated[UUID, Depends(authenticated_owner)], response: Response
+    ) -> AccountExport:
+        assert storage
+        response.headers["Cache-Control"] = "private, no-store"
+        return await storage.export(owner)
+
+    @api.delete(
+        "/account",
+        status_code=204,
+        summary="Reauthenticate and delete your NXT account",
+        openapi_extra=body_schema(Login),
+    )
+    async def erase_account(request: Request, owner: Annotated[UUID, Depends(authenticated_owner)]):
+        assert storage
+        if not auth.admin_key:
+            raise HTTPException(503, "Account deletion is unavailable")
+        body = await read_input(request, Login)
+        repeated = await auth.session(
+            "password", {"email": body.email, "password": body.password.get_secret_value()}
+        )
+        try:
+            verified = await auth.account(repeated.access_token)
+        finally:
+            await auth.signout(repeated.access_token)
+        if owner != verified:
+            raise HTTPException(403, "Verify the credentials of the signed-in account")
+        await storage.erase(owner)
+        await auth.delete_user(owner)
+        await storage.confirm_erasure(owner)
+        return Response(status_code=204, headers={"Cache-Control": "private, no-store"})
 
     @api.post(
         "/session",

@@ -31,6 +31,14 @@ jobs:
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
       - run: uv run --locked pytest
+      - name: Measure the versioned readiness dataset
+        run: uv run --locked python -m evals.readiness --baseline evals/baselines/intelligence-v1.json --out readiness-results.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: readiness-results
+          path: readiness-results.json
+          if-no-files-found: ignore
       - run: uv run --locked python -m apps.worker.nxt_worker radar-validate packages/schemas/demo/radar.json
       - run: uv run --locked python -m apps.worker.nxt_worker ingest --once
       - run: docker compose config --quiet
@@ -70,3 +78,29 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.14.0"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: pnpm/action-setup@v4
+      - name: Audit Python dependencies
+        run: uv audit --locked
+      - name: Audit JavaScript dependencies
+        if: always()
+        run: pnpm audit --audit-level high
+      - name: Scan Git history for secrets
+        if: always()
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro"
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact

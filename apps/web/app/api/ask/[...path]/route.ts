@@ -4,6 +4,7 @@ import { slugSchema } from "@nxt/schemas";
 import {
   askError,
   browserResponse,
+  deleteAskAccount,
   proxyAsk,
   readAskJson,
   signInAsk,
@@ -22,7 +23,14 @@ function historyPath(path: string[]) {
 }
 
 export async function GET(request: NextRequest, { params }: Route) {
-  const path = historyPath((await params).path);
+  const parts = (await params).path;
+  const name = parts.join("/");
+  if (name === "account" || name === "account/export") {
+    if (webEnv().NXT_WEB_SOURCE !== "api")
+      return askError(404, "Account unavailable in this mode.");
+    return proxyAsk(request, `/v1/ask/${name}`, { method: "GET" });
+  }
+  const path = historyPath(parts);
   if (!path) return askError(404, "Not found.");
   if (webEnv().NXT_WEB_SOURCE === "demo")
     return path === "/v1/ask/history"
@@ -41,6 +49,13 @@ export async function POST(request: NextRequest, { params }: Route) {
 export async function DELETE(request: NextRequest, { params }: Route) {
   if (!validOrigin(request)) return askError(403, "Ask requests must come from NXT.");
   const parts = (await params).path;
+  if (parts.join("/") === "account" && webEnv().NXT_WEB_SOURCE === "api") {
+    const body = z
+      .object({ email: z.email().max(254), password: z.string().min(1).max(256) })
+      .safeParse(await readAskJson(request));
+    if (!body.success) return askError(400, "Enter your account email address and password.");
+    return deleteAskAccount(request, body.data);
+  }
   if (parts.join("/") === "session") return signOutAsk(request);
   const path = historyPath(parts);
   if (!path || parts.length !== 2 || webEnv().NXT_WEB_SOURCE !== "api")

@@ -161,11 +161,13 @@ export function StoryRow({
   story,
   edition,
   reasons,
+  briefingText,
   expanded = false,
 }: {
   story: Story;
   edition?: string;
   reasons?: string[];
+  briefingText?: string;
   expanded?: boolean;
 }) {
   return (
@@ -179,7 +181,9 @@ export function StoryRow({
               <span>{story.minutes} min read</span>
             </div>
             <h3>{story.title}</h3>
-            <p>{expanded ? story.sections.what.simple : story.dek}</p>
+            {(briefingText ?? story.dek) && (
+              <p>{briefingText ?? (expanded ? story.sections.what.simple : story.dek)}</p>
+            )}
           </div>
         </Link>
         {reasons && <WhyRecommended reasons={reasons} />}
@@ -196,10 +200,12 @@ export function Feature({
   story,
   edition,
   reasons,
+  briefingText,
 }: {
   story: Story;
   edition: string;
   reasons: string[];
+  briefingText?: string;
 }) {
   return (
     <article className="feature">
@@ -211,7 +217,7 @@ export function Feature({
           <span className="feature-topic">{story.category}</span>
         </div>
         <h2>{story.title}</h2>
-        <p>{story.dek}</p>
+        {(briefingText ?? story.dek) && <p>{briefingText ?? story.dek}</p>}
         <div className="feature-actions">
           <Link className="button feature-link" href={`/story/${story.slug}`}>
             Read the story <ArrowRight size={17} aria-hidden="true" />

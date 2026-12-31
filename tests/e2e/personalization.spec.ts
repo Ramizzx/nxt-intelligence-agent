@@ -36,10 +36,12 @@ test("existing interests, bookmarks, and reading history change recommendations 
 
   await page.goto("/catch-up");
   await page.getByRole("button", { name: "6 months" }).click();
-  const first = page.locator(".story-row").first();
-  await expect(first.getByRole("heading", { name: scienceLead })).toBeVisible();
-  await first.getByText("Why this story?", { exact: true }).click();
-  await expect(first.getByText("Matches your interest in Science.")).toBeVisible();
+  const science = page
+    .locator(".story-row")
+    .filter({ has: page.getByRole("heading", { name: scienceLead }) });
+  await expect(science).toBeVisible();
+  await science.getByText("Why this story?", { exact: true }).click();
+  await expect(science.getByText("Matches your interest in Science.")).toBeVisible();
   await page.getByRole("checkbox", { name: "Unread only" }).check();
   await expect(page.getByText(/9 stories through/)).toBeVisible();
   await page.getByRole("button", { name: "Show more stories" }).click();
@@ -88,9 +90,11 @@ test("story feedback changes ranking and reset clears learning while preserving 
   await expect(feature.getByText("You asked for more stories like this.")).toBeVisible();
 
   await page.goto("/catch-up");
-  await expect(
-    page.locator(".story-row").first().getByRole("heading", { name: notebook }),
-  ).toBeVisible();
+  const historicalNotebook = page
+    .locator(".story-row")
+    .filter({ has: page.getByRole("heading", { name: notebook }) });
+  await historicalNotebook.getByText("Why this story?", { exact: true }).click();
+  await expect(historicalNotebook.getByText("You asked for more stories like this.")).toBeVisible();
 
   await page.goto("/settings");
   const reset = page.getByRole("button", { name: "Reset personalization" });

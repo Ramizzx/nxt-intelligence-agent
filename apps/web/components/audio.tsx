@@ -46,7 +46,16 @@ export function AudioBriefing({ script, locale }: { script: string; locale: Loca
       setMessage("Playing the briefing.");
       return;
     }
+    const voices = speech.getVoices().filter((voice) => voice.localService);
+    const voice =
+      voices.find((item) => item.lang.toLowerCase() === locale.toLowerCase()) ??
+      voices.find((item) => item.lang.toLowerCase().startsWith("en"));
+    if (!voice) {
+      setMessage("An on-device English voice is needed for an audio briefing.");
+      return;
+    }
     const recording = new SpeechSynthesisUtterance(script);
+    recording.voice = voice;
     recording.lang = locale;
     recording.rate = 0.94;
     recording.onend = () => {

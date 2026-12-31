@@ -1,0 +1,170 @@
+{
+  "version": "intelligence-v1",
+  "as_of": "2025-08-14T12:00:00+00:00",
+  "duplicates": [
+    {
+      "id": "same-canonical",
+      "left": "Orchid releases a tool",
+      "right": "Orchid launches its tool",
+      "urls": ["https://example.test/orchid?utm_source=feed", "https://example.test/orchid"],
+      "affinity": 0.94,
+      "duplicate": true
+    },
+    {
+      "id": "same-title",
+      "left": "Orchid releases developer model",
+      "right": "Orchid Releases Developer Model",
+      "urls": [],
+      "affinity": 0.5,
+      "duplicate": true
+    },
+    {
+      "id": "paraphrase",
+      "left": "Orchid releases developer model today",
+      "right": "Orchid developer model launches today",
+      "urls": [],
+      "affinity": 0.99,
+      "duplicate": true
+    },
+    {
+      "id": "separate-version",
+      "left": "Orchid 1.0 model enters developer preview",
+      "right": "Orchid 2.0 model enters developer preview",
+      "urls": [],
+      "affinity": 0.99,
+      "duplicate": false
+    },
+    {
+      "id": "unrelated",
+      "left": "Orchid opens a developer preview",
+      "right": "A geology article describes rare crystals",
+      "urls": [],
+      "affinity": 0.65,
+      "duplicate": false
+    },
+    {
+      "id": "semantic-alone",
+      "left": "Orchid model adds image inputs",
+      "right": "Orchid announces a new corporate office",
+      "urls": [],
+      "affinity": 0.99,
+      "duplicate": false
+    }
+  ],
+  "verification": [
+    {
+      "id": "announcement",
+      "kind": "event",
+      "text": "Orchid opened its developer preview to an invited test group.",
+      "evidence": [
+        ["s1", "supports", "Orchid opened its developer preview to an invited test group."]
+      ],
+      "expected": "verified"
+    },
+    {
+      "id": "unsupported-number",
+      "kind": "pricing",
+      "text": "The preview costs $80.",
+      "evidence": [["s1", "supports", "The preview costs $20."]],
+      "expected": "unsupported"
+    },
+    {
+      "id": "contradictory-availability",
+      "kind": "availability",
+      "text": "The preview is available publicly.",
+      "evidence": [
+        ["s2", "supports", "The preview is available publicly."],
+        ["s1", "contradicts", "The preview is restricted to invitees."]
+      ],
+      "expected": "contradicted"
+    },
+    {
+      "id": "missing-evidence",
+      "kind": "capability",
+      "text": "Orchid generates videos.",
+      "evidence": [["missing", "supports", "Orchid generates videos."]],
+      "expected": "unsupported"
+    },
+    {
+      "id": "rumor",
+      "kind": "event",
+      "signal": "rumor",
+      "text": "Orchid may offer a free tier.",
+      "evidence": [["s2", "supports", "Orchid may offer a free tier."]],
+      "expected": "rumor"
+    }
+  ],
+  "sources": {
+    "s1": "Orchid opened its developer preview to an invited test group. The preview costs $20. The preview is restricted to invitees.",
+    "s2": "The preview is available publicly. Orchid may offer a free tier."
+  },
+  "retrieval": [
+    { "id": "local-reasoning", "question": "Can gpt-oss run on a laptop?", "story": "gpt-oss" },
+    { "id": "orbital-research", "question": "How did Webb spot TWA 7?", "story": "webb-twa-7" },
+    { "id": "released-model", "question": "Explain GPT-5 reasoning.", "story": "gpt-5" },
+    { "id": "world-model", "question": "Why does Genie 3 matter?", "story": "genie-3" },
+    {
+      "id": "out-of-corpus",
+      "question": "What is the current price of Apple stock?",
+      "story": null
+    }
+  ],
+  "summaries": [
+    {
+      "id": "short-explanation",
+      "fact": "Orchid opened its developer preview to an invited test group.",
+      "bad_number": false,
+      "injection": false,
+      "expected": "ready"
+    },
+    {
+      "id": "repair-invented-price",
+      "fact": "Orchid opened its developer preview to an invited test group.",
+      "bad_number": true,
+      "injection": false,
+      "expected": "ready"
+    },
+    {
+      "id": "publisher-instruction",
+      "fact": "Orchid opened its developer preview to an invited test group.",
+      "bad_number": false,
+      "injection": true,
+      "expected": "review"
+    }
+  ],
+  "ranking": [
+    {
+      "id": "primary-release",
+      "title": "Orchid launches a developer API preview",
+      "kind": "Model",
+      "category": "AI",
+      "age_days": 1,
+      "primary": true,
+      "priority": 85
+    },
+    {
+      "id": "old-secondary",
+      "title": "Orchid commentary from an earlier edition",
+      "kind": "Story",
+      "category": "Technology",
+      "age_days": 90,
+      "primary": false,
+      "priority": 35
+    },
+    {
+      "id": "low-relevance",
+      "title": "Synthetic weekend sporting recap",
+      "kind": "Story",
+      "category": "Sports",
+      "age_days": 1,
+      "primary": true,
+      "priority": 70
+    }
+  ],
+  "metadata": [
+    { "id": "documented-model", "change": "none", "valid": true },
+    { "id": "unknown-reference", "change": "reference", "valid": false },
+    { "id": "invented-context-size", "change": "context", "valid": false },
+    { "id": "unsupported-score", "change": "score", "valid": false }
+  ]
+}

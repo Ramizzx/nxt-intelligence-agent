@@ -29,6 +29,13 @@ class Conversation(ConversationSummary):
     version: int
 
 
+class AccountExport(BaseModel):
+    version: int = 1
+    account: UUID
+    conversations: list[Conversation]
+    bookmarks: list[str]
+
+
 class AskStorage:
     def __init__(self, pool: AsyncConnectionPool):
         self.pool = pool
@@ -38,6 +45,60 @@ class AskStorage:
         async with self.pool.connection() as conn, conn.transaction():
             await conn.execute("select set_config('nxt.ask_user', %s, true)", (str(owner),))
             yield conn
+
+    @staticmethod
+    async def lock_account(conn: AsyncConnection, owner: UUID) -> None:
+        await conn.execute("select pg_advisory_xact_lock(hashtextextended(%s, 907))", (str(owner),))
+
+    @staticmethod
+    async def closing(conn: AsyncConnection, owner: UUID) -> bool:
+        row = await conn.execute("select 1 from nxt.ask_account_erasure where owner = %s", (owner,))
+        return bool(await row.fetchone())
+
+    async def is_closing(self, owner: UUID) -> bool:
+        async with self.session(owner) as conn:
+            return await self.closing(conn, owner)
+
+    async def export(self, owner: UUID) -> AccountExport:
+        async with self.session(owner) as conn:
+            await self.lock_account(conn, owner)
+            rows = await select(
+                conn,
+                """
+                select id, title, turns, version, updated_at from nxt.ask_conversations
+                where owner = %s order by updated_at desc, id
+            """,
+                (owner,),
+            )
+            slugs = await select(
+                conn, "select slug from nxt.ask_bookmarks where owner = %s order by slug", (owner,)
+            )
+        return AccountExport(
+            account=owner,
+            conversations=rows,
+            bookmarks=[item["slug"] for item in slugs],
+        )
+
+    async def erase(self, owner: UUID) -> None:
+        async with self.session(owner) as conn:
+            await self.lock_account(conn, owner)
+            await conn.execute(
+                "insert into nxt.ask_account_erasure (owner) values (%s) on conflict do nothing",
+                (owner,),
+            )
+            await conn.execute("delete from nxt.ask_conversations where owner = %s", (owner,))
+            await conn.execute("delete from nxt.ask_bookmarks where owner = %s", (owner,))
+            await conn.execute("delete from nxt.ask_request_budget where owner = %s", (owner,))
+
+    async def confirm_erasure(self, owner: UUID) -> None:
+        async with self.session(owner) as conn:
+            await conn.execute(
+                """
+                update nxt.ask_account_erasure set confirmed_at = coalesce(confirmed_at, now())
+                where owner = %s
+            """,
+                (owner,),
+            )
 
     async def conversations(self, owner: UUID) -> list[ConversationSummary]:
         async with self.session(owner) as conn:
@@ -74,6 +135,9 @@ class AskStorage:
         self, owner: UUID, thread: UUID, existing: Conversation | None, turn: Turn
     ) -> bool:
         async with self.session(owner) as conn:
+            await self.lock_account(conn, owner)
+            if await self.closing(conn, owner):
+                return False
             if existing is None:
                 cursor = await conn.execute(
                     """
@@ -96,6 +160,9 @@ class AskStorage:
 
     async def reserve(self, owner: UUID) -> bool:
         async with self.session(owner) as conn:
+            await self.lock_account(conn, owner)
+            if await self.closing(conn, owner):
+                return False
             cursor = await conn.execute(
                 """
                 insert into nxt.ask_request_budget as budget (owner, reset_at, used)
@@ -110,12 +177,12 @@ class AskStorage:
             )
             return cursor.rowcount == 1
 
-    async def replace_bookmarks(self, owner: UUID, slugs: list[str]) -> int:
+    async def replace_bookmarks(self, owner: UUID, slugs: list[str]) -> int | None:
         async with self.session(owner) as conn:
             # Serialize syncs for the same account, including an initially empty bookmark set.
-            await conn.execute(
-                "select pg_advisory_xact_lock(hashtextextended(%s, 907))", (str(owner),)
-            )
+            await self.lock_account(conn, owner)
+            if await self.closing(conn, owner):
+                return None
             await conn.execute("delete from nxt.ask_bookmarks where owner = %s", (owner,))
             inserted = await conn.execute(
                 """

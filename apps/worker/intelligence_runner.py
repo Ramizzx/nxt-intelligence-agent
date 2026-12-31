@@ -3,7 +3,8 @@ import json
 import logging
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
-from uuid import UUID
+from time import time_ns
+from uuid import UUID, uuid4
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command
@@ -13,6 +14,7 @@ from agents.intelligence.model import EditorialModels
 from agents.intelligence.research import Research
 from agents.intelligence.schemas import Candidate, LedgerEntry, ReviewDecision, WorkflowState
 from agents.intelligence.workflow import intelligence_graph
+from apps.api.nxt_api.telemetry import current_exporter, editorial_parent
 
 from .intelligence_store import IntelligenceStore
 
@@ -122,6 +124,10 @@ class IntelligenceRunner:
 
     async def advance(self, run_id: UUID, input_value: WorkflowState | Command | None) -> None:
         thread = self.thread(run_id)
+        started = time_ns()
+        span_id = uuid4().hex[:16]
+        parent = editorial_parent.set(span_id)
+        outcome = "completed"
         try:
             async with asyncio.timeout(self.config.run_timeout_seconds):
                 snapshot = await self.graph.aget_state(thread)
@@ -140,5 +146,20 @@ class IntelligenceRunner:
                 snapshot = await self.graph.aget_state(thread)
                 await self.store.project(run_id, snapshot.values, self.config.mutable_evidence_days)
         except TimeoutError:
+            outcome = "timeout"
             await self.store.timeout(run_id)
             raise
+        except Exception:
+            outcome = "failed"
+            raise
+        finally:
+            editorial_parent.reset(parent)
+            if exporter := current_exporter.get():
+                exporter.span(
+                    "editorial_workflow",
+                    run_id,
+                    started,
+                    span_id=span_id,
+                    fields={"nxt.workflow.outcome": outcome},
+                    error=outcome != "completed",
+                )

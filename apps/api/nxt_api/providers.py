@@ -3,6 +3,7 @@ from typing import Protocol
 import httpx
 
 from .settings import Settings
+from .telemetry import log_event
 
 
 class ProviderError(RuntimeError):
@@ -23,12 +24,15 @@ class OpenAICompatibleProvider:
 
     async def complete_json(self, instruction: str, evidence: str) -> str:
         try:
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with httpx.AsyncClient(
+                timeout=5, follow_redirects=False, trust_env=False
+            ) as client:
                 response = await client.post(
                     self.url,
                     headers={"Authorization": f"Bearer {self.key.get_secret_value()}"},
                     json={
                         "model": self.model,
+                        "max_completion_tokens": 256,
                         "response_format": {"type": "json_object"},
                         "messages": [
                             {"role": "system", "content": instruction},
@@ -37,7 +41,16 @@ class OpenAICompatibleProvider:
                     },
                 )
                 response.raise_for_status()
-                result = response.json()["choices"][0]["message"]["content"]
+                payload = response.json()
+                result = payload["choices"][0]["message"]["content"]
+                usage = payload.get("usage")
+                if isinstance(usage, dict):
+                    tokens = {
+                        key: usage[key]
+                        for key in ("prompt_tokens", "completion_tokens")
+                        if type(usage.get(key)) is int and usage[key] >= 0
+                    }
+                    log_event("ask_provider_usage", **tokens)
                 if not isinstance(result, str) or len(result) > 24000:
                     raise ValueError("Invalid provider content")
                 return result

@@ -2,7 +2,8 @@ import json
 import logging
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
-from time import monotonic
+from time import monotonic, time_ns
+from uuid import UUID
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
@@ -11,6 +12,7 @@ from pydantic import ValidationError
 
 from agents.visualization.plan import attach_visual
 from apps.api.nxt_api.models import Story
+from apps.api.nxt_api.telemetry import current_exporter, editorial_parent
 
 from .config import IntelligenceSettings
 from .model import EditorialModels
@@ -65,6 +67,7 @@ def ledger_for_model(ledger: list[LedgerEntry]) -> list[dict]:
 def traced(name: str, stage):
     async def run(state: WorkflowState) -> WorkflowState:
         started = datetime.now(UTC)
+        start_ns = time_ns()
         begin = monotonic()
         updates = await stage(state)
         outcome = updates.get("status", "running")
@@ -79,6 +82,15 @@ def traced(name: str, stage):
             or (f"{len(updates['ledger'])} sources" if "ledger" in updates else ""),
         ).model_dump(mode="json")
         logger.info(json.dumps({"event": "workflow_stage", "run_id": state["run_id"], **trace}))
+        if (exporter := current_exporter.get()) and exporter.endpoint:
+            run_id = UUID(state["run_id"])
+            exporter.span(
+                name,
+                run_id,
+                start_ns,
+                fields={"nxt.stage.outcome": outcome},
+                parent=editorial_parent.get(),
+            )
         return {**updates, "traces": [*state.get("traces", []), trace]}
 
     return run

@@ -48,6 +48,63 @@ class WorkflowDetails(WorkflowRun):
 
 class WorkflowOverview(BaseModel):
     runs: list[WorkflowRun]
+    usage: "UsageOverview"
+
+
+class UsageOverview(BaseModel):
+    days: int = 7
+    runs: int
+    ready: int
+    cache_hits: int
+    attempts: int
+    fallback_attempts: int
+    failed_attempts: int
+    quality_retries: int
+    reported_input_tokens: int
+    reported_output_tokens: int
+    priced_attempts: int
+    estimated_usd: float | None
+    fully_priced_ready: int
+    estimated_usd_per_ready_story: float | None
+
+
+async def load_usage(conn) -> UsageOverview:
+    (totals,) = await select(
+        conn,
+        """
+        with recent as (
+          select id, status, cache_hits, snapshot from nxt.intelligence_runs
+          where created_at >= now() - interval '7 days'
+        ), attempts as (
+          select status,
+            count(attempt) as calls,
+            count(*) filter (where attempt ->> 'provider' = 'fallback') as fallback,
+            count(*) filter (where attempt ->> 'outcome' <> 'ok') as failures,
+            sum((attempt ->> 'input_tokens')::bigint) as input_tokens,
+            sum((attempt ->> 'output_tokens')::bigint) as output_tokens,
+            count(attempt ->> 'estimated_usd') as priced,
+            sum((attempt ->> 'estimated_usd')::double precision) as usd
+          from recent left join lateral jsonb_array_elements(coalesce(snapshot -> 'usage','[]'::jsonb)) attempt on true
+          group by id, status
+        ), usage_totals as (
+          select coalesce(sum(calls),0) as attempts, coalesce(sum(fallback),0) as fallback_attempts,
+            coalesce(sum(failures),0) as failed_attempts, coalesce(sum(input_tokens),0) as reported_input_tokens,
+            coalesce(sum(output_tokens),0) as reported_output_tokens, coalesce(sum(priced),0) as priced_attempts,
+            sum(usd) as estimated_usd,
+            count(*) filter (where status = 'ready' and calls > 0 and calls = priced) as fully_priced_ready,
+            avg(usd) filter (where status = 'ready' and calls > 0 and calls = priced) as estimated_usd_per_ready_story
+          from attempts
+        )
+        select usage_totals.*, (select count(*) from recent) as runs,
+          (select count(*) from recent where status = 'ready') as ready,
+          (select coalesce(sum(cache_hits),0) from recent) as cache_hits,
+          (select count(*) from recent cross join lateral
+            jsonb_array_elements(coalesce(snapshot -> 'traces','[]'::jsonb)) stage
+            where stage ->> 'outcome' = 'retry') as quality_retries
+        from usage_totals
+    """,
+    )
+    return UsageOverview.model_validate(totals)
 
 
 RUN_COLUMNS = """
@@ -68,7 +125,8 @@ def intelligence_admin_router(settings: Settings, pool: AsyncConnectionPool | No
                 conn,
                 f"select {RUN_COLUMNS} from nxt.intelligence_runs order by created_at desc, id desc limit 30",
             )
-        return WorkflowOverview(runs=rows)
+            usage = await load_usage(conn)
+        return WorkflowOverview(runs=rows, usage=usage)
 
     @router.get(
         "/{run_id}",

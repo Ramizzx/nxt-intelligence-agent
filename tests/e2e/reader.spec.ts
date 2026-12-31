@@ -120,6 +120,7 @@ test("keyboard search, mobile navigation, Radar filters, and date range", async 
   await expect(page.locator(".story-row")).toHaveCount(3);
   await page.getByRole("button", { name: "6 months", exact: true }).click();
   await expect(page.getByText(/10 stories through/)).toBeVisible();
+  await page.getByRole("button", { name: "Show more stories" }).click();
   await page.getByRole("button", { name: `Mark as read: ${feature}` }).click();
   await page.getByRole("checkbox", { name: "Unread only" }).check();
   await expect(page.getByText(/9 stories through/)).toBeVisible();
@@ -181,8 +182,14 @@ test("Radar benchmark switches metrics, links the report, and exposes a score ta
 
 test("audio controls and share hand off to browser capabilities", async ({ page }) => {
   await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class {
+        constructor(public text: string) {}
+      },
+    });
     Object.defineProperty(window, "speechSynthesis", {
       value: {
+        getVoices: () => [{ lang: "en-US", localService: true }],
         speak: (utterance: SpeechSynthesisUtterance) => {
           document.documentElement.dataset.spoken = utterance.text;
         },

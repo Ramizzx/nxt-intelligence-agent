@@ -45,7 +45,7 @@ def retry_after(headers: httpx.Headers, now: datetime) -> float:
         return 0
 
 
-async def require_public_dns(host: str) -> None:
+async def require_public_dns(host: str) -> str:
     try:
         entries = await asyncio.wait_for(
             asyncio.get_running_loop().getaddrinfo(host, 443, type=socket.SOCK_STREAM),
@@ -55,6 +55,10 @@ async def require_public_dns(host: str) -> None:
         raise IngestFailure("dns", "Could not resolve publisher DNS", retry=True) from error
     if not entries or any(not ipaddress.ip_address(item[4][0]).is_global for item in entries):
         raise IngestFailure("address_blocked", "Publisher DNS returned a non-public address")
+    # Prefer IPv4 where available for hosts with partially deployed IPv6.
+    return min(
+        (item[4][0] for item in entries), key=lambda item: ipaddress.ip_address(item).version
+    )
 
 
 class PublisherHTTP:
@@ -65,7 +69,7 @@ class PublisherHTTP:
         reserve: Callable[[str, str, float], Awaitable[float]],
         cooldown: Callable[[str, str, float], Awaitable[None]],
         *,
-        verify_host: Callable[[str], Awaitable[None]] = require_public_dns,
+        verify_host: Callable[[str], Awaitable[str | None]] = require_public_dns,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ):
         self.client = client
@@ -157,7 +161,6 @@ class PublisherHTTP:
         allow_not_modified: bool = False,
     ) -> Response:
         host = urlsplit(url).netloc
-        await self.verify_host(host)
         deadline = monotonic() + MAX_RATE_WAIT
         while wait := await self.reserve(source.id, host, spacing):
             if monotonic() + wait > deadline:
@@ -168,16 +171,26 @@ class PublisherHTTP:
                     retry_after=wait,
                 )
             await self.sleep(wait)
+        approved_ip = await self.verify_host(host)
         request = httpx.Request("GET", url, headers={"User-Agent": self.user_agent, **headers})
+        if approved_ip:
+            request.url = request.url.copy_with(host=approved_ip)
+            request.headers["Host"] = host
+            request.headers["Connection"] = "close"
+            request.extensions["sni_hostname"] = host
         try:
             async with asyncio.timeout(30):
-                return await self._read(source, request, size, allow_missing, allow_not_modified)
+                return await self._read(
+                    source, host, request, size, allow_missing, allow_not_modified
+                )
         except (httpx.HTTPError, TimeoutError) as error:
             raise IngestFailure(
                 "transport", "The publisher connection failed", retry=True
             ) from error
 
-    async def _read(self, source, request, size, allow_missing, allow_not_modified) -> Response:
+    async def _read(
+        self, source, host, request, size, allow_missing, allow_not_modified
+    ) -> Response:
         response = await self.client.send(request, stream=True, follow_redirects=False)
         try:
             status = response.status_code
@@ -195,7 +208,7 @@ class PublisherHTTP:
                     if reset.isascii() and reset.isdigit() and len(reset) <= 12:
                         after = max(after, int(reset) - now.timestamp())
                     after = max(after, 60)
-                    await self.cooldown(source.id, request.url.host, after)
+                    await self.cooldown(source.id, host, after)
                 raise IngestFailure(
                     "rate_limited" if limited else "publisher_http",
                     f"Publisher returned HTTP {status}",

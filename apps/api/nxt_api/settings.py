@@ -41,7 +41,10 @@ class Settings(BaseSettings):
     ingest_admin_token: SecretStr | None = Field(default=None, min_length=32, max_length=256)
     supabase_url: str | None = None
     supabase_publishable_key: SecretStr | None = None
+    supabase_admin_key: SecretStr | None = None
     ask_rerank: bool = False
+    otlp_traces_url: str | None = None
+    otlp_bearer_token: SecretStr | None = None
 
     @field_validator("ingest_admin_token")
     @classmethod
@@ -56,8 +59,24 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def require_live_configuration(self) -> Self:
+        if self.otlp_traces_url:
+            endpoint = urlsplit(self.otlp_traces_url)
+            if endpoint.query or endpoint.fragment or endpoint.path != "/v1/traces":
+                raise ValueError("NXT_OTLP_TRACES_URL must be an OTLP /v1/traces endpoint")
+            if endpoint.scheme != "http" or endpoint.hostname not in {
+                "localhost",
+                "127.0.0.1",
+                "::1",
+            }:
+                https_url(self.otlp_traces_url)
+            elif endpoint.username or endpoint.password or self.otlp_bearer_token:
+                raise ValueError("Use HTTPS with credentials for OTLP")
+        elif self.otlp_bearer_token:
+            raise ValueError("An OTLP bearer token requires NXT_OTLP_TRACES_URL")
         if bool(self.supabase_url) != bool(self.supabase_publishable_key):
             raise ValueError("Set both NXT_SUPABASE_URL and NXT_SUPABASE_PUBLISHABLE_KEY")
+        if self.supabase_admin_key and not self.supabase_url:
+            raise ValueError("NXT_SUPABASE_ADMIN_KEY requires a configured Supabase project")
         if self.supabase_url:
             https_url(self.supabase_url)
             url = urlsplit(self.supabase_url)

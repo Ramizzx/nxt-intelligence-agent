@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import type { Story } from "@nxt/schemas";
-import { giveFeedback, resetPersonalization, useReader } from "@/lib/reader";
+import { giveFeedback, rateUsefulness, resetPersonalization, useReader } from "@/lib/reader";
 
 export function WhyRecommended({ reasons }: { reasons: string[] }) {
   return (
@@ -19,9 +19,9 @@ export function WhyRecommended({ reasons }: { reasons: string[] }) {
 }
 
 export function StoryFeedback({ story }: { story: Story }) {
-  const selected = useReader().personalization.feedback.find(
-    (item) => item.slug === story.slug,
-  )?.choice;
+  const profile = useReader().personalization;
+  const selected = profile.feedback.find((item) => item.slug === story.slug)?.choice;
+  const useful = profile.usefulness.find((item) => item.slug === story.slug)?.choice;
   const [undo, setUndo] = useState(false);
 
   return (
@@ -60,6 +60,29 @@ export function StoryFeedback({ story }: { story: Story }) {
               ? "Feedback removed."
               : ""}
       </p>
+      <div
+        className="feedback-actions usefulness-controls"
+        role="group"
+        aria-label="Was this story useful?"
+      >
+        <span>Was this useful?</span>
+        <button
+          type="button"
+          className="button secondary"
+          aria-pressed={useful === "useful"}
+          onClick={() => rateUsefulness(story, "useful")}
+        >
+          Useful
+        </button>
+        <button
+          type="button"
+          className="button secondary"
+          aria-pressed={useful === "not-useful"}
+          onClick={() => rateUsefulness(story, "not-useful")}
+        >
+          Not useful
+        </button>
+      </div>
     </section>
   );
 }

@@ -340,6 +340,10 @@ def test_news_pipeline_database_and_authenticated_dashboard(migrated_database, f
                     "/v1/admin/intelligence", headers={"Authorization": f"Bearer {operator_token}"}
                 )
                 assert results.status_code == 200
+                usage = results.json()["usage"]
+                assert usage["attempts"] >= 3 and usage["reported_input_tokens"] >= 300
+                assert usage["priced_attempts"] >= 3
+                assert usage["estimated_usd"] > 0
                 trace_run = next(
                     run
                     for run in results.json()["runs"]

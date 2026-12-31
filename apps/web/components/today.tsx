@@ -7,9 +7,11 @@ import { Segments, EmptyState } from "@nxt/ui";
 import type { Catalog, Category } from "@nxt/schemas";
 import { bySlugs, formatDate, type Duration } from "@/lib/reading";
 import { todayRecommendations } from "@/lib/personalization";
+import { briefingCopy } from "@/lib/briefing";
 import { updateReader, useReader } from "@/lib/reader";
 import { AudioBriefing } from "./audio";
 import { Feature, RadarPanel, StoryRow, StoryTile, TopicFilters } from "./stories";
+import { ReaderSetup } from "./profile-setup";
 
 const durations = ([1, 5, 10] as const).map((value) => ({ value, label: `${value} min` }));
 const subscribeTime = () => () => {};
@@ -32,7 +34,12 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
   );
   const daytime = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
   const greeting = `Good ${daytime}${reader.name.trim() ? `, ${reader.name.trim()}` : ""}.`;
-  const selected = todayRecommendations(catalog, reader);
+  const briefing = briefingCopy(
+    todayRecommendations(catalog, reader),
+    reader.mode,
+    reader.duration,
+  );
+  const selected = briefing.entries;
   const [feature, ...essentials] = selected;
   const completed = selected.filter(({ story }) =>
     reader.read[catalog.date]?.includes(story.slug),
@@ -45,12 +52,6 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
   const radar = catalog.stories
     .filter((story) => story.category === "AI" && story.kind !== "Story")
     .sort((left, right) => right.published_at.localeCompare(left.published_at));
-  const audio = selected
-    .map(
-      ({ story }) =>
-        `${story.title}. ${story.sections.what[reader.mode]} ${reader.duration > 1 ? story.sections.why[reader.mode] : ""}`,
-    )
-    .join(" ");
   const updated = catalog.updated_at
     ? new Intl.DateTimeFormat(reader.locale, {
         hour: "2-digit",
@@ -76,11 +77,14 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
           </div>
           <h1>{greeting}</h1>
           <p>Your daily briefing on AI, technology, and what comes next.</p>
+          <div className="today-preferences">
+            <ReaderSetup />
+          </div>
         </div>
-        {feature && (
+        {feature && reader.audioEnabled && (
           <AudioBriefing
             key={`${catalog.date}:${reader.duration}:${reader.locale}:${reader.mode}:${selected.map(({ story }) => story.slug).join()}`}
-            script={`Your NXT briefing. ${audio}`}
+            script={briefing.script}
             locale={reader.locale}
           />
         )}
@@ -117,12 +121,20 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
               />
             </div>
           </div>
+          <p className="briefing-estimate" data-words={briefing.words}>
+            About {briefing.minutes} min for this briefing
+          </p>
           <div
             className={
               essentials.length > 0 ? "editorial-spread" : "editorial-spread single-column"
             }
           >
-            <Feature story={feature.story} reasons={feature.reasons} edition={catalog.date} />
+            <Feature
+              story={feature.story}
+              reasons={feature.reasons}
+              edition={catalog.date}
+              briefingText={feature.text}
+            />
             {essentials.length > 0 && (
               <section className="daily-essentials" aria-labelledby="essentials-heading">
                 <div className="section-heading">
@@ -134,11 +146,12 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
                 <TopicFilters value={category} onChange={setCategory} />
                 <div className="story-list">
                   {filtered.length > 0 ? (
-                    filtered.map(({ story, reasons }) => (
+                    filtered.map(({ story, reasons, text }) => (
                       <StoryRow
                         key={story.slug}
                         story={story}
                         reasons={reasons}
+                        briefingText={text}
                         edition={catalog.date}
                         expanded={reader.duration === 10}
                       />
@@ -155,6 +168,9 @@ export function TodayView({ catalog }: { catalog: Catalog }) {
           <div className="edition-update">
             <Link className="text-link" href="/catch-up">
               Missed a few days? <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <Link className="text-link" href="/weekly">
+              Weekly intelligence report <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
           <div aria-live="polite">

@@ -20,6 +20,7 @@ from apps.api.nxt_api.radar_models import RadarCatalog
 from apps.api.nxt_api.radar_store import RadarStore
 from apps.api.nxt_api.repository import PostgresRepository, load_demo, select
 from apps.api.nxt_api.settings import Settings
+from apps.api.nxt_api.telemetry import TraceExporter
 
 from .ingestion.config import IngestionSettings
 from .ingestion.embedding import CompatibleEmbedder
@@ -54,6 +55,14 @@ async def run(args: argparse.Namespace, settings: Settings) -> int:
         raise RuntimeError("Live mode requires a database")
     database = PostgresRepository(settings.database_url.get_secret_value())
     async with database.pool:
+        if args.command == "privacy-prune":
+            async with database.pool.connection() as conn:
+                deleted = await conn.execute("""
+                    delete from nxt.ask_account_erasure
+                    where confirmed_at < now() - interval '1 day'
+                """)
+            logger.info("Pruned %d completed account deletion markers", deleted.rowcount)
+            return 0
         if args.command == "ask-index":
             return await index_ask_stories(database, IngestionSettings(), args.limit)
         if args.command == "radar-publish":
@@ -267,6 +276,9 @@ def main() -> None:
     decision.add_argument("action", choices=("withhold", "use_verified"))
     commands.add_parser("radar-candidates", help="List primary ingestion evidence for Radar review")
     commands.add_parser(
+        "privacy-prune", help="Remove confirmed account deletion markers after 24 hours"
+    )
+    commands.add_parser(
         "ask-index", help="Embed published stories for Ask semantic retrieval"
     ).add_argument("--limit", type=int, default=100)
     for name, help_text in [
@@ -277,8 +289,13 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-        result = runner.run(run(parser.parse_args(), Settings()))
+        result = runner.run(observed_run(parser.parse_args(), Settings()))
     raise SystemExit(result)
+
+
+async def observed_run(args, settings):
+    async with TraceExporter(settings, "nxt-worker").run():
+        return await run(args, settings)
 
 
 if __name__ == "__main__":

@@ -28,12 +28,14 @@ from .radar_models import Key, RadarCatalog, RadarProfile
 from .radar_store import RadarStore
 from .repository import DemoRepository, PostgresRepository, Repository
 from .settings import Settings
+from .telemetry import RequestObservability, TraceExporter
 
 
 def create_app(
     settings: Settings | None = None, *, ask_transport: httpx.AsyncBaseTransport | None = None
 ) -> FastAPI:
     settings = settings or Settings()
+    telemetry = TraceExporter(settings, "nxt-api")
     database = (
         PostgresRepository(settings.database_url.get_secret_value())
         if settings.mode == "live" and settings.database_url
@@ -50,7 +52,8 @@ def create_app(
         if database:
             await database.pool.open()
         try:
-            yield
+            async with telemetry.run():
+                yield
         finally:
             await ask_client.aclose()
             if database:
@@ -62,6 +65,7 @@ def create_app(
         lifespan=lifespan,
         description="Dated intelligence editions, source-linked story explanations, and grounded answers.",
     )
+    api.add_middleware(RequestObservability, exporter=telemetry)
 
     api.include_router(ingestion_admin_router(settings, database.pool if database else None))
     api.include_router(intelligence_admin_router(settings, database.pool if database else None))

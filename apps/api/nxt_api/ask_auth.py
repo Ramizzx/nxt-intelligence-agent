@@ -42,6 +42,7 @@ class AskAuth:
         self.client = client
         self.url = settings.supabase_url.rstrip("/") + "/auth/v1" if settings.supabase_url else None
         self.key = settings.supabase_publishable_key
+        self.admin_key = settings.supabase_admin_key
 
     async def _call(self, method: str, path: str, token: str | None = None, **kwargs):
         if not self.url or not self.key:
@@ -86,3 +87,34 @@ class AskAuth:
 
     async def signout(self, token: str):
         await self._call("POST", "/logout", token, params={"scope": "local"})
+
+    async def delete_user(self, owner: UUID) -> None:
+        if not self.url or not self.admin_key:
+            raise HTTPException(503, "Account deletion is unavailable")
+        key = self.admin_key.get_secret_value()
+        headers = {"apikey": key}
+        if not key.startswith("sb_secret_"):
+            headers["Authorization"] = f"Bearer {key}"
+        try:
+            response = await self.client.request(
+                "DELETE",
+                f"{self.url}/admin/users/{owner}",
+                headers=headers,
+                json={"should_soft_delete": False},
+                follow_redirects=False,
+            )
+        except httpx.HTTPError as error:
+            raise HTTPException(503, "Account deletion is pending. Try again later.") from error
+        if response.is_success:
+            return
+        if response.status_code == 404:
+            try:
+                problem = response.json()
+                if isinstance(problem, dict) and "user_not_found" in (
+                    problem.get("code"),
+                    problem.get("error_code"),
+                ):
+                    return
+            except ValueError:
+                pass
+        raise HTTPException(503, "Account deletion is pending. Try again later.")

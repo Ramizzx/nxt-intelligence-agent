@@ -1488,6 +1488,147 @@ progress::-moz-progress-bar {
   gap: 14px;
   max-width: 1030px;
 }
+.reader-card {
+  margin-top: 1rem;
+  padding: clamp(15px, 2.4vw, 23px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.reader-card > p,
+.reader-setup > p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+.reader-setup form,
+.reader-fields,
+.catch-filters {
+  display: grid;
+  gap: 0.7rem;
+}
+.reader-setup form {
+  margin-top: 0.8rem;
+}
+.reader-setup fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.reader-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reader-fields label,
+.reader-setup .reader-topics,
+.reader-setup form > label,
+.catch-filters label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.86rem;
+}
+.reader-fields select,
+.reader-topics input,
+.catch-filters input,
+.catch-filters select {
+  width: 100%;
+  min-width: 0;
+}
+.reader-choices,
+.reader-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.reader-choices label {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+.reader-actions,
+.today-preferences,
+.usefulness-controls {
+  margin-top: 0.75rem;
+}
+.briefing-estimate {
+  color: var(--muted);
+  font-size: 0.83rem;
+  margin-top: 0.4rem;
+}
+.catch-filters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 0.8rem;
+}
+.catch-story > time,
+.catch-changes time,
+.weekly-list time,
+.learning-list small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.catch-story > time {
+  display: block;
+  padding-top: 0.4rem;
+}
+.catch-change {
+  padding-bottom: 0.5rem;
+}
+.catch-change a {
+  margin-inline-start: 0.4rem;
+}
+.catch-changes,
+.weekly-list,
+.learning-list,
+.weekly-sources {
+  padding: 0;
+  list-style: none;
+}
+.operational-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 0.7rem;
+  margin-bottom: 0;
+}
+.operational-metrics > div {
+  border-top: 1px solid var(--line);
+  padding-top: 0.45rem;
+}
+.operational-metrics dt,
+.operational-metrics small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.operational-metrics dd {
+  margin: 0;
+  font-weight: 650;
+}
+.catch-changes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.weekly-list > li,
+.learning-list > li {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--line);
+}
+.weekly-sources {
+  font-size: 0.82rem;
+  margin-top: 0.35rem;
+}
+@media (max-width: 700px) {
+  .catch-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 460px) {
+  .reader-fields,
+  .catch-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .settings-card,
 .ask-panel {
   background: var(--paper);

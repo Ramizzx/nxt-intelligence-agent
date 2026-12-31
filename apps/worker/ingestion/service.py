@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from psycopg import Error as DatabaseError
 from psycopg_pool import PoolTimeout
 
+from apps.api.nxt_api.telemetry import log_event
 from apps.worker.intelligence_runner import IntelligenceRunner
 from apps.worker.intelligence_store import WorkflowBusy
 
@@ -70,7 +71,13 @@ class IngestionWorker:
                 await self._intelligence(job)
         except IngestFailure as error:
             await self.store.fail(job, error)
-            logger.warning("Source %s, job %d: %s", job.source_id, job.id, error.code)
+            log_event(
+                "ingestion_attempt_failed",
+                source=job.source_id,
+                job=job.id,
+                code=error.code,
+                retryable=error.retry,
+            )
         except (WorkflowBusy, TimeoutError):
             await self.store.fail(
                 job,
@@ -87,7 +94,13 @@ class IngestionWorker:
         except (DatabaseError, PoolTimeout):
             raise
         except Exception as error:
-            logger.error("Source %s, job %d: %s", job.source_id, job.id, type(error).__name__)
+            log_event(
+                "ingestion_attempt_failed",
+                source=job.source_id,
+                job=job.id,
+                code=type(error).__name__,
+                retryable=True,
+            )
             await self.store.fail(
                 job,
                 IngestFailure(

@@ -49,9 +49,11 @@ The Ask graph selects a retrieval strategy for each question. It searches publis
 
 Postgres stores published and draft story payloads in the private database schema. Story retrieval uses a separate pgvector cosine index over deterministic lexical vectors, with vocabulary checks before answering. The ingestion operator uses a bearer-protected API snapshot. The Next.js server mediates browser requests, and service credentials stay on the backend.
 
-Reader state includes saved and followed story slugs, edition-specific progress, and explicit display preferences. It stays in local browser storage and is never required to read an edition or consult its sources.
+Reader state includes optional onboarding preferences, topic and company follows, saved stories, edition progress, and usefulness feedback. It stays in browser storage and drives daily, catch-up, weekly, and learning recommendations. Ask account exports and deletion use the authenticated session, with a database marker that blocks concurrent writes during erasure. [Reader privacy and personalization](PERSONALIZATION.md)
 
 AI Radar uses a separate catalog of reviewed release snapshots. Its versioned API serves per-field sources and verification dates. Candidate discovery reuses permitted primary feeds, and an operator publishes validated snapshots. Pricing and benchmark comparisons require matching units and methodology. Browser-local watchlists surface verified changes. [Model Radar operations](MODEL_RADAR.md)
+
+The production readiness suite runs a versioned set of deterministic evaluation cases. Operator dashboards expose ingestion health, verification traces, model retries, and spend estimates. Request and workflow metadata can be sent to an OpenTelemetry collector. [Production readiness and measurements](PRODUCTION_READINESS.md)
 
 ## Reference documentation
 

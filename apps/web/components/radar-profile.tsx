@@ -9,6 +9,7 @@ import { acknowledgeRadarUpdates, useReader } from "@/lib/reader";
 import { formatDate, type Locale } from "@/lib/reading";
 import { kindName, latestSnapshot, radarHistory, scoreText, verifiedUpdates } from "@/lib/radar";
 import { EditionBadge } from "./today";
+import { FollowCompany } from "./profile-setup";
 import {
   Evidence,
   OfficialActions,
@@ -141,6 +142,7 @@ export function RadarProfileView({
       <div className="radar-profile-actions">
         <OfficialActions snapshot={snapshot} />
         <WatchButton entry={entry} />
+        <FollowCompany name={provider} />
       </div>
       {updates.length > 0 && (
         <section className="radar-notice" aria-label="Verified watchlist updates">

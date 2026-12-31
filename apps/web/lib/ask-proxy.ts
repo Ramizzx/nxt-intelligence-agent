@@ -144,6 +144,8 @@ export async function proxyAsk(request: NextRequest, path: string, init: Request
       upstream.status,
       upstream.headers.get("Content-Type") ?? "application/json",
     );
+    const requestId = upstream.headers.get("X-Request-ID");
+    if (requestId) response.headers.set("X-Request-ID", requestId);
     if (next && upstream.status !== 401) setTokens(request, response, next);
     return response;
   } catch {
@@ -218,4 +220,16 @@ export async function signOutAsk(request: NextRequest) {
     // Clear this browser's credentials even if the auth service is offline.
   }
   return response;
+}
+
+export async function deleteAskAccount(
+  request: NextRequest,
+  body: { email: string; password: string },
+) {
+  const result = await proxyAsk(request, "/v1/ask/account", {
+    method: "DELETE",
+    body: JSON.stringify(body),
+  });
+  if (result.status === 204) clearTokens(request, result);
+  return result;
 }

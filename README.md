@@ -30,7 +30,9 @@ The dedicated [Model Radar](http://localhost:3000/radar) also includes independe
 
 Ask NXT runs in the keyless demo. Live Ask uses Supabase Auth for private conversations and can add semantic search and reranking through configured providers. See [Ask NXT setup and evaluations](docs/ASK_NXT.md).
 
-Today and Catch Me Up use local interests, bookmarks, completed reading, and story feedback. Open **Why this story?** for the signals behind a recommendation, and use **More like this** or **Less like this** at the end of a story to give feedback. **Settings → Reset personalization** clears interests, feedback, and learned signals, so recommendations learn again from new activity. Today learns from completed stories in earlier editions to keep current-edition progress stable.
+Today and Catch Me Up personalize on-device. **Set up your briefing** is optional, and **Why this story?** explains the signals behind each recommendation. Settings includes export, reset, and privacy controls. The weekly report reuses published stories and includes a tailored learning list. [Reader privacy and personalization](docs/PERSONALIZATION.md)
+
+See [Production readiness and operations](docs/PRODUCTION_READINESS.md) for the evaluation suite, observability, and deployment risks.
 
 ## Run the full local stack
 

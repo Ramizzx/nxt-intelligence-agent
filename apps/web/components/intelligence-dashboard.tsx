@@ -397,6 +397,64 @@ export function IntelligenceDashboard({ connected }: { connected: boolean }) {
           {error}
         </p>
       )}
+      {overview?.usage && (
+        <section className="reader-card" aria-labelledby="cost-usage-heading">
+          <h2 id="cost-usage-heading">Workflow usage and cost</h2>
+          <p>
+            Last {overview.usage.days} days · {overview.usage.runs} runs · {overview.usage.ready}{" "}
+            ready for publication
+          </p>
+          <dl className="operational-metrics">
+            <div>
+              <dt>Model attempts</dt>
+              <dd>{overview.usage.attempts}</dd>
+            </div>
+            <div>
+              <dt>Failed attempts</dt>
+              <dd>{overview.usage.failed_attempts}</dd>
+            </div>
+            <div>
+              <dt>Fallback attempts</dt>
+              <dd>{overview.usage.fallback_attempts}</dd>
+            </div>
+            <div>
+              <dt>Quality retries</dt>
+              <dd>{overview.usage.quality_retries}</dd>
+            </div>
+            <div>
+              <dt>Cache hits</dt>
+              <dd>{overview.usage.cache_hits}</dd>
+            </div>
+            <div>
+              <dt>Reported token usage</dt>
+              <dd>
+                {overview.usage.reported_input_tokens.toLocaleString(locale)} input ·{" "}
+                {overview.usage.reported_output_tokens.toLocaleString(locale)} output
+              </dd>
+            </div>
+            <div>
+              <dt>Estimated spend</dt>
+              <dd>
+                {overview.usage.estimated_usd == null
+                  ? "Unknown"
+                  : `$${overview.usage.estimated_usd.toFixed(4)} USD`}
+              </dd>
+              <small>
+                {overview.usage.priced_attempts} of {overview.usage.attempts} attempts priced
+              </small>
+            </div>
+            <div>
+              <dt>Estimated cost per ready story</dt>
+              <dd>
+                {overview.usage.estimated_usd_per_ready_story == null
+                  ? "Unknown"
+                  : `$${overview.usage.estimated_usd_per_ready_story.toFixed(4)} USD`}
+              </dd>
+              <small>{overview.usage.fully_priced_ready} ready stories with complete pricing</small>
+            </div>
+          </dl>
+        </section>
+      )}
       {detail ? <RunDetails run={detail} locale={locale} /> : <StageMap />}
     </div>
   );

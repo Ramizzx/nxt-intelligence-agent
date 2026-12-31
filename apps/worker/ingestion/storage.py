@@ -14,17 +14,25 @@ EVENT_WINDOW = timedelta(days=3)
 DUPLICATE_SCORE = 0.96
 CLUSTER_SCORE = 0.83
 RELEASE_VERSION = re.compile(r"\b(gpt|claude|gemini|llama|qwen|iphone)\s*[- ]\s*(\d+(?:\.\d+)*)")
+DECLARED_MODEL_VERSION = re.compile(r"\b([a-z][a-z0-9]{2,31})[ -](\d+\.\d+(?:\.\d+)?)\s+model\b")
 
 
 def conflicting_versions(left: str, right: str) -> bool:
-    lhs = set(RELEASE_VERSION.findall(left.lower()))
-    rhs = set(RELEASE_VERSION.findall(right.lower()))
+    lhs = set(RELEASE_VERSION.findall(left.lower()) + DECLARED_MODEL_VERSION.findall(left.lower()))
+    rhs = set(
+        RELEASE_VERSION.findall(right.lower()) + DECLARED_MODEL_VERSION.findall(right.lower())
+    )
     for product in {product for product, _ in lhs} & {product for product, _ in rhs}:
         if {version for family, version in lhs if family == product}.isdisjoint(
             version for family, version in rhs if family == product
         ):
             return True
     return False
+
+
+def semantic_duplicate(left: str, right: str, affinity: float) -> bool:
+    tokens, other = set(left.split()), set(right.split())
+    return affinity >= DUPLICATE_SCORE and len(tokens & other) / max(1, len(tokens | other)) >= 0.4
 
 
 class IngestionStore(JobQueue):
@@ -220,17 +228,16 @@ class IngestionStore(JobQueue):
                 """,
                 (vector, embedding.space, *window, article.category),
             )
-            tokens = set(article.title_key.split())
             for row in neighbors:
                 affinity = 1 - row["distance"]
                 if affinity < CLUSTER_SCORE:
                     break
                 if conflicting_versions(article.title, row["title"]):
                     continue
-                other = set(row["title_key"].split())
-                lexical_overlap = len(tokens & other) / max(1, len(tokens | other))
                 matched = (
-                    row["id"] if affinity >= DUPLICATE_SCORE and lexical_overlap >= 0.4 else None
+                    row["id"]
+                    if semantic_duplicate(article.title_key, row["title_key"], affinity)
+                    else None
                 )
                 return row["cluster_id"], matched
         return None, None

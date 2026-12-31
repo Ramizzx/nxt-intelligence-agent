@@ -14,7 +14,27 @@ const run = z.object({
   expires_at: instant,
   score: z.number().nullable(),
 });
-export const workflowOverview = z.object({ runs: z.array(run).max(30) });
+export const workflowOverview = z.object({
+  runs: z.array(run).max(30),
+  usage: z
+    .object({
+      days: count,
+      runs: count,
+      ready: count,
+      cache_hits: count,
+      attempts: count,
+      fallback_attempts: count,
+      failed_attempts: count,
+      quality_retries: count,
+      reported_input_tokens: count,
+      reported_output_tokens: count,
+      priced_attempts: count,
+      estimated_usd: z.number().nullable(),
+      fully_priced_ready: count,
+      estimated_usd_per_ready_story: z.number().nullable(),
+    })
+    .optional(),
+});
 export const workflowDetails = run.extend({
   rank: z
     .object({

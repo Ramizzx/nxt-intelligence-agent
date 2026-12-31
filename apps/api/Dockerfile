@@ -12,4 +12,4 @@ COPY packages/schemas/demo packages/schemas/demo
 COPY packages/schemas/visual-media.json packages/schemas/visual-media.json
 USER nxt
 EXPOSE 8000
-CMD ["uvicorn", "apps.api.nxt_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "apps.api.nxt_api", "--host", "0.0.0.0", "--port", "8000"]

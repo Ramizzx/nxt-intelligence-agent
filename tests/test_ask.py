@@ -44,23 +44,40 @@ def test_live_ask_hybrid_retrieval_and_account_isolation(migrated_database):
     another = {"Authorization": "Bearer header.other.signature"}
     anonymous_headers = {"Authorization": "Bearer header.anonymous.signature"}
     calls = []
+    deleted = set()
 
     def auth(request: httpx.Request):
         calls.append((request.method, request.url.path))
+        if request.url.path == f"/auth/v1/admin/users/{owner}":
+            assert request.method == "DELETE"
+            assert request.headers["apikey"] == "sb_secret_fixture"
+            assert json.loads(request.content) == {"should_soft_delete": False}
+            deleted.add(owner)
+            return httpx.Response(200, json={})
         assert request.headers["apikey"] == "sb_publishable_fixture"
         path = request.url.path.rsplit("/", 1)[-1]
         if path == "token":
             grant = request.url.params["grant_type"]
             raw = json.loads(request.content)
+            other_login = grant == "password" and raw == {
+                "email": "other@example.test",
+                "password": "fixture-password",
+            }
             valid = (
-                grant == "password"
-                and raw == {"email": "reader@example.test", "password": "fixture-password"}
-            ) or (grant == "refresh_token" and raw == {"refresh_token": "fixture-refresh"})
+                other_login
+                or (
+                    grant == "password"
+                    and raw == {"email": "reader@example.test", "password": "fixture-password"}
+                )
+                or (grant == "refresh_token" and raw == {"refresh_token": "fixture-refresh"})
+            )
             return (
                 httpx.Response(
                     200,
                     json={
-                        "access_token": "header.owner.signature",
+                        "access_token": "header.other.signature"
+                        if other_login
+                        else "header.owner.signature",
                         "refresh_token": "fixture-refresh",
                         "expires_in": 3600,
                     },
@@ -85,7 +102,7 @@ def test_live_ask_hybrid_retrieval_and_account_isolation(migrated_database):
                     "is_anonymous": identity == anonymous,
                 },
             )
-            if identity
+            if identity and identity not in deleted
             else httpx.Response(401)
         )
 
@@ -112,6 +129,7 @@ def test_live_ask_hybrid_retrieval_and_account_isolation(migrated_database):
                 database_url=dsn,
                 supabase_url="https://auth.example.test",
                 supabase_publishable_key="sb_publishable_fixture",
+                supabase_admin_key="sb_secret_fixture",
                 _env_file=None,
             ),
             ask_transport=httpx.MockTransport(auth),
@@ -226,9 +244,48 @@ def test_live_ask_hybrid_retrieval_and_account_isolation(migrated_database):
                         await client.delete("/v1/ask/session", headers=headers)
                     ).status_code == 204
                     assert ("POST", "/auth/v1/logout") in calls
+                    export = await client.get("/v1/ask/account/export", headers=headers)
+                    assert export.status_code == 200
+                    assert "no-store" in export.headers["Cache-Control"]
+                    assert export.json()["bookmarks"] == [story.slug]
+                    assert thread in {item["id"] for item in export.json()["conversations"]}
+                    assert (await client.get("/v1/ask/account/export", headers=another)).json()[
+                        "bookmarks"
+                    ] == []
+                    wrong_owner = await client.request(
+                        "DELETE",
+                        "/v1/ask/account",
+                        headers=headers,
+                        json={"email": "other@example.test", "password": "fixture-password"},
+                    )
+                    assert wrong_owner.status_code == 403 and not deleted
+                    correct = await client.request(
+                        "DELETE",
+                        "/v1/ask/account",
+                        headers=headers,
+                        json={"email": "reader@example.test", "password": "fixture-password"},
+                    )
+                    assert correct.status_code == 204 and deleted == {owner}
+                    assert (await client.get("/v1/ask/history", headers=headers)).status_code == 401
+                    assert (await client.get("/v1/ask/history", headers=another)).status_code == 200
+                    async with db.pool.connection() as conn:
+                        erased = await conn.execute(
+                            "select 1 from nxt.ask_conversations where owner = %s", (owner,)
+                        )
+                        assert await erased.fetchone() is None
+                        marker = await conn.execute(
+                            "select confirmed_at from nxt.ask_account_erasure where owner = %s",
+                            (owner,),
+                        )
+                        assert (await marker.fetchone())[0] is not None
             finally:
                 async with db.pool.connection() as conn:
-                    for table in ("ask_conversations", "ask_bookmarks", "ask_request_budget"):
+                    for table in (
+                        "ask_conversations",
+                        "ask_bookmarks",
+                        "ask_request_budget",
+                        "ask_account_erasure",
+                    ):
                         await conn.execute(
                             f"delete from nxt.{table} where owner = any(%s)", ([owner, other],)
                         )

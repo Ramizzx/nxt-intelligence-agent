@@ -15,13 +15,14 @@ def migrated_database():
     dsn = os.environ.get("NXT_TEST_DATABASE_URL")
     if not dsn:
         pytest.skip("Set NXT_TEST_DATABASE_URL for a disposable pgvector database")
-    with psycopg.connect(dsn, connect_timeout=5) as connection:
+    with psycopg.connect(dsn, connect_timeout=5, prepare_threshold=None) as connection:
         for table, suffix in (
             ("stories", "story_catalog"),
             ("ingestion_sources", "news_ingestion"),
             ("intelligence_runs", "intelligence_workflow"),
             ("radar_entries", "model_radar"),
             ("ask_conversations", "ask_intelligence"),
+            ("ask_account_erasure", "reader_privacy"),
         ):
             if not connection.execute("select to_regclass(%s)", ("nxt." + table,)).fetchone()[0]:
                 migration = next(Path("database/migrations").glob("*_" + suffix + ".sql"))
