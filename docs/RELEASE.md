@@ -13,18 +13,34 @@ The release packages the AI-first daily and weekly reader, chronological catch-u
 - The live-mode privacy smoke used synthetic test accounts and stubbed Supabase Auth to verify export, reauthentication, deletion, sign-out, and guest reading.
 - The intelligence benchmark passed 24 of 24 cases after correcting a false duplicate. Duplicate precision was 3/3 and recall was 3/3 on the labeled pairs. Citation precision was 10/10, coverage was 3/3, and retrieval Recall@3 was 4/4. Mean case latency was 3.664 ms and p95 was 17.014 ms. The cost estimate of US$0.00105 per priced fixture story uses scripted token rates.
 - The source candidate and reachable Git history passed redacted Gitleaks scans. The release review also inspected fixture identities, tracked asset provenance, and installed dependency license metadata.
+- The API, web, and security jobs passed on the published `v0.1.0` commit. GitHub private vulnerability reporting is enabled. [GitHub Actions run](https://github.com/Ramizzx/nxt-intelligence-agent/actions/runs/52911407391)
 
 See [executed checks and audit results](PRODUCTION_READINESS.md), [benchmark result](readiness-v1-results.json), and [asset provenance](LICENSING.md).
 
 ## Publication and hosting
 
-| Target                          | Status                                                                                                                                                 |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| GitHub `nxt-intelligence-agent` | [Public GitHub repository](https://github.com/Ramizzx/nxt-intelligence-agent). The annotated release packages the source and its verification notes.   |
-| Vercel reader                   | [Public credential-free demo](https://nxt-intelligence-agent.vercel.app/) verified. Frontend source from `d12e58f`.                                    |
-| API, worker, and Supabase       | Local integration and security checks passed. Hosted database, authentication, and the live editorial loop require a dedicated production environment. |
+| Target                          | Status                                                                                                                                                                                                                                                                                                   |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub `nxt-intelligence-agent` | [Public GitHub repository](https://github.com/Ramizzx/nxt-intelligence-agent) and [published v0.1.0 release](https://github.com/Ramizzx/nxt-intelligence-agent/releases/tag/v0.1.0).                                                                                                                     |
+| Vercel reader                   | [Public credential-free demo](https://nxt-intelligence-agent.vercel.app/) verified. Frontend source from `d12e58f`.                                                                                                                                                                                      |
+| Supabase database               | `nxt-intelligence-production` is active in Mumbai (`ap-south-1`). Hosted SQL confirmed pgvector 0.8.2, row-level security on all 21 application tables, and the intended guest, API, and worker permission boundaries. Supabase returned zero security advisories for this project at verification time. |
+| Python API and scheduled worker | The Docker services and Render Blueprint passed local checks. Hosting requires a connected Render workspace and deployment secrets. Production authentication, scheduled ingestion, and the live editorial loop await the hosted services.                                                               |
 
 The sample edition represents August 8, 2025. It uses a finite English catalog and deterministic answers. Live deployment requires an authorized source, operating credentials, and editorial review. Provider billing, production-scale throughput, and ongoing data retention remain deployment concerns. [Deployment and verification](DEPLOYMENT.md)
+
+### Hosted Supabase migration history
+
+The hosted project applied the six checked-in schema migrations and the runtime-role SQL through the Supabase management API. Its migration ledger assigns versions at application time. Use the hosted version and stored name when staging already-applied migrations for this project in the CLI. Fresh databases use the checked-in file versions. [Supabase migration workflow](DEPLOYMENT.md#supabase-schema-and-access)
+
+| Hosted version   | Stored migration name                      |
+| ---------------- | ------------------------------------------ |
+| `20261231055158` | `nxt_20261221071833_story_catalog`         |
+| `20261231055208` | `nxt_20261221133209_news_ingestion`        |
+| `20261231055216` | `nxt_20261221152621_intelligence_workflow` |
+| `20261231055225` | `nxt_20261226092715_model_radar`           |
+| `20261231055233` | `nxt_20261226100722_ask_intelligence`      |
+| `20261231055240` | `nxt_20261226140700_reader_privacy`        |
+| `20261231055251` | `nxt_production_roles`                     |
 
 ## Publish a new copy
 

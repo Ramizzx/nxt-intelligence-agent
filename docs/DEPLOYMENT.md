@@ -8,7 +8,7 @@ Import the repository, select Next.js with Node.js 24, and set the root director
 
 ## Supabase schema and access
 
-Use a dedicated database project and a confidential migration-owner connection. The following commands stage the repository’s SQL in Supabase CLI’s migration layout and record migration versions on the linked target. Run them in a staging database first and review the dry run before applying to production.
+Use a dedicated database project and a confidential migration-owner connection. The following commands use Supabase CLI v3 and stage the repository’s SQL in its migration layout for a fresh database. Run them in a staging database first and review the dry run before applying to production. For the deployed NXT database, stage the already-applied files under the names and versions in the [hosted migration history](RELEASE.md#hosted-supabase-migration-history) before adding a new migration. The dry run should list only the intended changes.
 
 ```sh
 repo_dir="$PWD"
